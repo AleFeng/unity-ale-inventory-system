@@ -6,6 +6,12 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.22.1] - 2026-11-22
+
+### 修正
+
+- `UiwCraftingInputCell` 的 `amountText` / `amountFormat` 字段提示写反了：代码一直按 `{0}` = 需求、`{1}` = 持有传参（默认 `{0}/{1}` 显示「需求/持有」），提示却写成 `{0}` = 持有。只改提示，行为不变。
+
 ## [1.22.0] - 2026-11-22
 
 **按分组标签做多维正交过滤。** 此前制作界面只有两级单选树 `UiwCraftingGroupFilter`（主分组折叠出副分组），做不出「部位 × 品质 × 技能」这种各维独立、某一维还能多选的筛选。

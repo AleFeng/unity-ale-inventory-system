@@ -20,9 +20,9 @@ namespace Ale.Inventory.Runtime.UI
         public UiText requireText;
         [Tooltip("当前持有数量文本（制作仓库中的可用数量）。可空。")]
         public UiText ownedText;
-        [Tooltip("合并显示文本（持有/需求），格式见 amountFormat。可空。")]
+        [Tooltip("合并显示文本（需求/持有），格式见 amountFormat。可空。")]
         public UiText amountText;
-        [Tooltip("合并显示格式：{0}=持有, {1}=需求。")]
+        [Tooltip("合并显示格式：{0}=需求, {1}=持有。")]
         public string amountFormat = "{0}/{1}";
         [Tooltip("持有充足时颜色。")]
         public Color enoughColor = Color.white;
