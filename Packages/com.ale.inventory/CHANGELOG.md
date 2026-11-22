@@ -6,6 +6,12 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.22.3] - 2026-11-22
+
+### 修正
+
+- `UiwCraftingDetail` 的「可制作：N」显示的是计数器上限（材料可做次数与蓝图「连续制作次数」取小），与文档「展示材料可制作次数（`GetMaxCraftableByMaterials`）」不符：材料够做 10 次、连续制作上限 6 时显示 6。现在按材料算，显示 10；计数器上限不变。连续制作过程中每做完一件就刷新这个数（此前一轮做完才刷新）。
+
 ## [1.22.2] - 2026-11-22
 
 ### 修正

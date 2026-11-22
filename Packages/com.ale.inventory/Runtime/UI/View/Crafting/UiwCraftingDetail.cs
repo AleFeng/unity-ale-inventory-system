@@ -36,7 +36,7 @@ namespace Ale.Inventory.Runtime.UI
         public UiwCraftingInputCell inputCellPrefab;
 
         [Header("产出信息")]
-        [Tooltip("可制作次数文本。")]
+        [Tooltip("可制作次数文本（只按材料算，不受蓝图「连续制作次数」上限约束）。")]
         public UiText craftableCountText;
         [Tooltip("可制作次数格式：{0}=次数。")]
         public string        craftableFormat = "可制作：{0}";
@@ -255,6 +255,7 @@ namespace Ale.Inventory.Runtime.UI
 
                 RecomputeCraftable();
                 RenderInputs();
+                UpdateCraftable();
                 UpdateOwned();
                 SyncCounter();
                 SetProgress(0f);
@@ -278,11 +279,20 @@ namespace Ale.Inventory.Runtime.UI
 
         private void UpdateUI()
         {
-            if (craftableCountText) craftableCountText.text = string.Format(craftableFormat, _maxCraftable);
+            UpdateCraftable();
             UpdateOwned();
             SyncCounter();
             if (craftButtonLabel) craftButtonLabel.text = _crafting ? stopText : craftText;
             if (craftButton)      craftButton.interactable = _crafting || _maxCraftable > 0;
+        }
+
+        // 「可制作」显示材料够做几次（GetMaxCraftableByMaterials）；_maxCraftable 另受连续制作次数上限约束，只给计数器用
+        private void UpdateCraftable()
+        {
+            if (!craftableCountText) return;
+            int byMaterials = (_craftingBlueprint != null && CraftingRuntimeManager.Instance != null)
+                ? CraftingRuntimeManager.Instance.GetMaxCraftableByMaterials(_craftingBlueprint) : 0;
+            craftableCountText.text = string.Format(craftableFormat, byMaterials);
         }
 
         private void UpdateOwned()
