@@ -194,7 +194,7 @@ namespace Ale.Inventory.Runtime.UI
             }
             else
             {
-                counter.Configure(0, _maxCraftable, _count, notify: false);
+                counter.Configure(_maxCraftable > 0 ? 1 : 0, _maxCraftable, _count, notify: false);
                 _count = counter.Value;   // 回读钳制后的值，保持同步
                 counter.SetInteractable(_maxCraftable > 0);
             }

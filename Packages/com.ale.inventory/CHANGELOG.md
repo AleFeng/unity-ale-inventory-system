@@ -6,6 +6,12 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.22.2] - 2026-11-22
+
+### 修正
+
+- `UiwCraftingDetail` 的制作次数计数器在空闲时下限写成了 0，与注释「范围 [可制作>0?1:0, 可制作]」不符：一轮连续制作做完（次数扣到 0）或界面开着时补齐材料后，次数停在 0，要手动点「+」才能再做；也能把次数减到 0。现在能做时下限为 1，次数自动回到 1；做不了时仍为 0。
+
 ## [1.22.1] - 2026-11-22
 
 ### 修正
