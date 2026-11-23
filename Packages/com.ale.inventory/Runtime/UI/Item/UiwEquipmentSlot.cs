@@ -86,7 +86,7 @@ namespace Ale.Inventory.Runtime.UI
             SetTooltipItemId(null);
             if (countText) countText.text = string.Empty;
             if (showSlotNameWhenEmpty && nameText && SlotDef != null)
-                nameText.text = string.IsNullOrEmpty(SlotDef.displayName) ? string.Empty : SlotDef.displayName;
+                nameText.text = SlotDef.ResolveDisplayName(fallbackToId: false);
         }
 
         /// <summary>设置选中指示物显示状态（由选择面板驱动）。</summary>

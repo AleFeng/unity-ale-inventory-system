@@ -9,7 +9,7 @@ namespace Ale.Inventory.Runtime.UI
         protected override ShopType ExpectedType => ShopType.Barter;
 
         /// <summary>等价交换暂不支持结算。</summary>
-        protected override void Settle() => ShowHint(notSupportedHint);
+        protected override void Settle() => ShowHint(notSupportedHint.ResolveText());
 
         /// <summary>占位类型：结算按钮始终禁用。</summary>
         protected override bool CanSettle(int selectedCount) => false;

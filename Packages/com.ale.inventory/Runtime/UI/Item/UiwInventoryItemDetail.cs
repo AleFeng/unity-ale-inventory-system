@@ -79,7 +79,7 @@ namespace Ale.Inventory.Runtime.UI
             // 描述（未挂载 descText 组件即不显示）
             if (descText)
                 descText.text = (item != null && !string.IsNullOrEmpty(descAttrId))
-                    ? (item.GetEntry(descAttrId)?.value?.AsString ?? string.Empty)
+                    ? (item.GetEntry(descAttrId)?.value?.ResolveText() ?? string.Empty)
                     : string.Empty;
 
             // 数量

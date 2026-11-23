@@ -109,7 +109,7 @@ namespace Ale.Inventory.Runtime.UI
 
             if (slotListNameText)
                 slotListNameText.text = sl != null
-                    ? (string.IsNullOrEmpty(sl.displayName) ? sl.id : sl.displayName)
+                    ? sl.ResolveDisplayName()
                     : string.Empty;
             if (positionText)
                 positionText.text = count > 0 ? $"{_index + 1}/{count}" : string.Empty;

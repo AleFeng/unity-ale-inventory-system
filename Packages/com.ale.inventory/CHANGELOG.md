@@ -6,6 +6,51 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.24.0] - 2026-11-23
+
+**配置数据的显示文字可本地化。** 道具名、描述与货币名在界面上读的是纯文本 fallback（`AsString`），挂了本地化引用也用不上；装备槽位名、槽位列表名、商店分组页签名、制作蓝图的属性行标签是普通字符串字段。需要 `com.ale.toolkit` 2.6.0。
+
+### 新增
+
+- `EquipmentSlot.displayText`、`EquipmentSlotList.displayText`、`ShopCommodityGroup.displayText`、`CraftingAttributeDisplay.labelText`（`TextValue`，可选）与对应的 `ResolveDisplayName()` / `ResolveLabel()`：非空时优先于原有的字符串字段，原字段保留作 fallback，旧数据不受影响。
+- `InventoryDataManager.ResolveTagDisplayName(tagName)`：功能标签的当前语言显示名，仓库与商店的过滤页签用它。
+
+### 变更
+
+- 道具格、道具详情、商店价格行的道具名 / 描述 / 货币名改用 `ResolveText()`。
+- 装备加成行的属性名在未配置 `enumLabelAttrId` 时改用 `EnumItem.ResolveDisplayName()`。
+
+### 未改
+
+- JSON / 二进制导出（`InventoryDtoMapper`、`InventoryBinarySerializer`）没有带上新增的 `TextValue` 字段，与现有的 `Tag.descriptionText` 一样只导出纯文本。
+
+## [1.23.0] - 2026-11-23
+
+**界面文字可挂本地化引用。** 商店、制作、装备、过滤页签上由代码写入的文字此前是普通字符串字段，切换语言后仍显示 Inspector 里填的那一种语言。现在统一改成 toolkit 的 `TextValue`（纯文本 fallback + 可选的原生本地化引用），与 `UiwItemContextMenu` 的菜单文案、`UiwEquipmentView.equipMenuLabel` 同一写法。
+
+### 变更
+
+- 以下字段由 `string` 改为 `TextValue`，默认值不变：
+  - `UiwShopItemDetail`：`sellRemainingFormat`、`recycleOwnedFormat`；
+  - `UiwShopViewBase`：`allTabName`、`sellTotalPrefix`、`recycleTotalPrefix`、`adjustHint`、`notSupportedHint`；
+  - `UiwCraftingDetail`：`craftableFormat`、`ownedFormat`、`craftText`、`stopText`；
+  - `UiwCraftingView.allTemplateLabel`、`UiwCraftingGroupFilter.allLabel`、`UiwGroupTagMultiFilter.allLabel` / `clearLabel`；
+  - `UiwEquipmentBonusPanel.emptyText`（原先另有一个 `LocalizeStringEvent` 引用 `emptyTextLocalized` 承担本地化，一并删掉）。
+- 带 `{0}` 的格式字段仍由组件用 `string.Format` 填数：本地化条目写普通文本，不要勾 Smart String（Smart 条目在不带参数取值时会报格式错误）。
+
+### 新增
+
+- `UiwShopViewBase.unnamedTabName`：商品组没有名称时页签的显示名（原先写死「未命名」）。
+- `UiwShopItemDetail.sellUnlimitedText`：售卖次数不限时的整句（默认「剩余 ∞」），代替原先 `"剩余 " + unlimitedText` 的拼接；`unlimitedText` 删除。
+
+### 升级注意
+
+- 字段类型变了，旧版在预制体上改过的这些文字会回到默认值，需要重新填写（fallback 与本地化引用）。
+
+### 文档
+
+- `UIComponentGuide` 的数字格式「扩展」说明改为：由所在视图按当前语言解析后传给格子（toolkit 2.5.0 起视图默认取 Unity Localization 当前语言），格子不再自取语言。
+
 ## [1.22.3] - 2026-11-22
 
 ### 修正

@@ -178,6 +178,13 @@ namespace Ale.Inventory.Runtime
         /// <summary>按名称跨库查找功能标签，未找到返回 null。</summary>
         public Tag GetTag(string tagName) => Lookup(_tags, tagName);
 
+        /// <summary>功能标签的显示名（当前语言）；标签不存在或没配显示名时返回标签名。供过滤页签显示用。</summary>
+        public string ResolveTagDisplayName(string tagName)
+        {
+            string text = GetTag(tagName)?.displayNameText?.ResolveText();
+            return string.IsNullOrEmpty(text) ? tagName : text;
+        }
+
         /// <summary>按名称跨库查找道具模板，未找到返回 null。</summary>
         public ItemTemplate GetTemplate(string templateName) => Lookup(_itemTemplates, templateName);
 

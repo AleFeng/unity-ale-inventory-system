@@ -137,7 +137,7 @@ namespace Ale.Inventory.Runtime
             if (enumItem != null && !string.IsNullOrEmpty(ad.enumLabelAttrId))
                 label = enumItem.GetAttributeValue<string>(ad.enumLabelAttrId); // String / LocalizedString 皆可解析
             if (string.IsNullOrEmpty(label))
-                label = enumItem != null ? enumItem.name : key.ToString();
+                label = enumItem != null ? enumItem.ResolveDisplayName() : key.ToString();
 
             return new EquipmentBonus
             {

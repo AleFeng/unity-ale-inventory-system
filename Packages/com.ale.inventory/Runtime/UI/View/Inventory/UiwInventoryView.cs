@@ -316,7 +316,8 @@ namespace Ale.Inventory.Runtime.UI
 
             // 过滤页签栏 + 排序整理栏（通用工具栏组件）
             // showAllFilterTab 决定是否显示「全部」页签：关闭时默认选中第一个过滤标签。
-            if (filterBar) filterBar.SetFilters(invDef?.filterTagRefs, invDef?.showAllFilterTab ?? true);
+            if (filterBar) filterBar.SetFilters(invDef?.filterTagRefs, invDef?.showAllFilterTab ?? true,
+                labelOf: InventoryDataManager.Instance != null ? InventoryDataManager.Instance.ResolveTagDisplayName : (System.Func<string, string>)null);
             RebuildSortToolbar();
             RefreshItemList();
         }

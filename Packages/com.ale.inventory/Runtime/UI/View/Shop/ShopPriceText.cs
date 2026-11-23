@@ -32,7 +32,7 @@ namespace Ale.Inventory.Runtime.UI
         public static string CurrencyName(string currencyId, string nameAttrId)
         {
             if (string.IsNullOrEmpty(nameAttrId)) return currencyId;
-            var name = InventoryDataManager.Instance?.GetItem(currencyId)?.GetEntry(nameAttrId)?.value?.AsString;
+            var name = InventoryDataManager.Instance?.GetItem(currencyId)?.GetEntry(nameAttrId)?.value?.ResolveText();
             return string.IsNullOrEmpty(name) ? currencyId : name;
         }
     }

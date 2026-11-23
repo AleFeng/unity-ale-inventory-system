@@ -50,9 +50,9 @@ namespace Ale.Inventory.Runtime.UI
         [Tooltip("页签预制体（需带 Button 组件）。")]
         public UiwTabButton tabPrefab;
         [Tooltip("单选维度「不限」页签的文字。")]
-        public string allLabel = "全部";
+        public TextValue allLabel = new TextValue("全部");
         [Tooltip("多选维度「清空」页签的文字。")]
-        public string clearLabel = "清空";
+        public TextValue clearLabel = new TextValue("清空");
 
         /// <summary>任一维度的选中变化后触发（调用方据此重新过滤）。</summary>
         public event Action OnFilterChanged;
@@ -201,7 +201,7 @@ namespace Ale.Inventory.Runtime.UI
             {
                 var tab = list[k];
                 if (!tab) continue;
-                if (k == 0) tab.SetData(null, multi ? clearLabel : allLabel, !multi && sel.Count == 0);
+                if (k == 0) tab.SetData(null, (multi ? clearLabel : allLabel).ResolveText(), !multi && sel.Count == 0);
                 else        tab.SetData(tab.InventoryId, Name(tab.InventoryId), sel.Contains(tab.InventoryId));
             }
         }

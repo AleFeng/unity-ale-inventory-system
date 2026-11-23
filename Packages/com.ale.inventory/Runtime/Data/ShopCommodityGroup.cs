@@ -1,4 +1,5 @@
 using System;
+using Ale.Toolkit.Runtime;
 using System.Collections.Generic;
 
 namespace Ale.Inventory.Runtime
@@ -22,6 +23,16 @@ namespace Ale.Inventory.Runtime
         /// <summary>商品组名称（UI 页签显示）。</summary>
         public string name;
 
+        /// <summary>可本地化的页签名（可选）；非空时优先于 <see cref="name"/>，见 <see cref="ResolveDisplayName"/>。</summary>
+        public TextValue displayText = new TextValue();
+
+        /// <summary>页签显示名：<see cref="displayText"/>（当前语言）→ <see cref="name"/>。</summary>
+        public string ResolveDisplayName()
+        {
+            string text = displayText != null ? displayText.ResolveText() : null;
+            return string.IsNullOrEmpty(text) ? name : text;
+        }
+
         /// <summary>商品组描述。</summary>
         public string description;
 
@@ -38,6 +49,7 @@ namespace Ale.Inventory.Runtime
                 // guid 随拷贝保留：模板派生出的商店各有独立 shopId，交易进度按 shopId 分桶，不会互相串。
                 guid        = guid,
                 name        = name,
+                displayText = displayText?.Clone() ?? new TextValue(),
                 description = description,
                 refresh     = refresh?.Clone() ?? new ShopRefreshSchedule(),
             };

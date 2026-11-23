@@ -24,7 +24,7 @@ namespace Ale.Inventory.Runtime.UI
         [Tooltip("分组页签 Prefab（UiwFoldTab：左侧图标 + 右侧名称文本的可点击页签）。")]
         public UiwFoldTab uiwFoldTabPrefab;
         [Tooltip("「全部」按钮显示名。")]
-        public string    allLabel = "全部";
+        public TextValue allLabel = new TextValue("全部");
         [Tooltip("副分组子页签前缀（缩进，用以与主分组区分）。")]
         public string    subIndentText = "    ";
 
@@ -151,7 +151,7 @@ namespace Ale.Inventory.Runtime.UI
             bool useIcon = expandedIcon || collapsedIcon;
 
             // 顶部「全部」：跨所有主分组显示全部条目
-            var allTab = CreateTab(allLabel, SelectAll);
+            var allTab = CreateTab(allLabel.ResolveText(), SelectAll);
             _rows.Add(new Row { Tab = allTab, Kind = RowKind.All });
 
             foreach (var m in _mains)
@@ -168,7 +168,7 @@ namespace Ale.Inventory.Runtime.UI
                 _rows.Add(new Row { Tab = m.HeaderTab, Kind = RowKind.MainHeader, Primary = m.ID });
 
                 // 「全部」子项：该主分组全部条目（副分组 = null）
-                var allSub = CreateTab(subIndentText + allLabel, () => SelectMainAll(main));
+                var allSub = CreateTab(subIndentText + allLabel.ResolveText(), () => SelectMainAll(main));
                 m.ChildTabs.Add(allSub);
                 _rows.Add(new Row { Tab = allSub, Kind = RowKind.MainAll, Primary = m.ID });
 

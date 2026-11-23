@@ -1,4 +1,5 @@
 using System;
+using Ale.Toolkit.Runtime;
 using System.Collections.Generic;
 
 namespace Ale.Inventory.Runtime
@@ -18,6 +19,18 @@ namespace Ale.Inventory.Runtime
 
         /// <summary>UI 中显示的名称；为空时退回使用 <see cref="id"/>。</summary>
         public string displayName;
+
+        /// <summary>可本地化的显示名（可选）；非空时优先于 <see cref="displayName"/>，见 <see cref="ResolveDisplayName"/>。</summary>
+        public TextValue displayText = new TextValue();
+
+        /// <summary>显示名：<see cref="displayText"/>（当前语言）→ <see cref="displayName"/> → <see cref="id"/>（<paramref name="fallbackToId"/> 为 false 时返回空串）。</summary>
+        public string ResolveDisplayName(bool fallbackToId = true)
+        {
+            string text = displayText != null ? displayText.ResolveText() : null;
+            if (!string.IsNullOrEmpty(text)) return text;
+            if (!string.IsNullOrEmpty(displayName)) return displayName;
+            return fallbackToId ? id : string.Empty;
+        }
 
         /// <summary>功能说明（可选，用于编辑器提示）。</summary>
         public string description;
@@ -44,7 +57,7 @@ namespace Ale.Inventory.Runtime
         /// <summary>深拷贝。</summary>
         public EquipmentSlotList Clone()
         {
-            var clone = new EquipmentSlotList(id, displayName) { description = description };
+            var clone = new EquipmentSlotList(id, displayName) { description = description, displayText = displayText?.Clone() ?? new TextValue() };
             clone.requiredTags = new List<string>(requiredTags);
             foreach (var c in enumConstraints) clone.enumConstraints.Add(c.Clone());
             foreach (var s in slots)           clone.slots.Add(s.Clone());

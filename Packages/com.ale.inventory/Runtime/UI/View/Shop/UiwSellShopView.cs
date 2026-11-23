@@ -28,7 +28,7 @@ namespace Ale.Inventory.Runtime.UI
             {
                 RefreshAllCells();
                 RecomputeTotals();
-                ShowHint(adjustHint);
+                ShowHint(adjustHint.ResolveText());
                 return;
             }
 

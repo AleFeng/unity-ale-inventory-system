@@ -80,7 +80,8 @@ namespace Ale.Inventory.Runtime.UI
                 {
                     if (ad == null || string.IsNullOrEmpty(ad.attrId)) continue;
                     string val  = item != null ? (item.GetEntry(ad.attrId)?.value?.ToDisplayString() ?? string.Empty) : string.Empty;
-                    string text = string.IsNullOrEmpty(ad.label) ? val : (ad.label + " " + val);
+                    string label = ad.ResolveLabel();
+                    string text = string.IsNullOrEmpty(label) ? val : (label + " " + val);
 
                     var line = _linePool.Next();
                     if (!line) break;

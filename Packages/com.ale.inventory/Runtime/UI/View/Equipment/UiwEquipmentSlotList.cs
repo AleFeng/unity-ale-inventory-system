@@ -82,7 +82,7 @@ namespace Ale.Inventory.Runtime.UI
 
             if (nameText)
                 nameText.text = def != null
-                    ? (string.IsNullOrEmpty(def.displayName) ? def.id : def.displayName)
+                    ? def.ResolveDisplayName()
                     : string.Empty;
 
             if (displayMode == DisplayMode.Manual)

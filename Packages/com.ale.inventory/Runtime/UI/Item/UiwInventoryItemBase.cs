@@ -55,7 +55,7 @@ namespace Ale.Inventory.Runtime.UI
         {
             if (!nameText) return;
             string display = item != null && !string.IsNullOrEmpty(nameAttrId)
-                ? (item.GetEntry(nameAttrId)?.value?.AsString ?? fallback)
+                ? (item.GetEntry(nameAttrId)?.value?.ResolveText() ?? fallback)
                 : fallback;
             nameText.text = display ?? string.Empty;
         }

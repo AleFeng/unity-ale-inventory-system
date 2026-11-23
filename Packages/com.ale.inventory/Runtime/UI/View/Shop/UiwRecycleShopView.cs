@@ -17,7 +17,7 @@ namespace Ale.Inventory.Runtime.UI
         public string syntheticPriceMultiplierAttrId;
 
         /// <summary>回收店总价文本使用「总收益」前缀。</summary>
-        protected override string TotalPrefix => recycleTotalPrefix;
+        protected override string TotalPrefix => recycleTotalPrefix.ResolveText();
 
         /// <summary>无配置商品时，把交易仓库中现有的不同道具合成为可回收商品。</summary>
         protected override void BuildExtraCommodities()

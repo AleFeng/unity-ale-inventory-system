@@ -182,11 +182,7 @@ string t2 = locale.Format(value);
 
 ### 拡張
 
-ローカライズ数字を接続するには、`UiwInventoryItemSimple` を継承して次をオーバーライド：
-
-```csharp
-protected override string GetCurrentLanguage() => LocalizationManager.CurrentLanguage;
-```
+数値フォーマットは所属するビュー（`UiwViewBase` 派生）が現在の言語で解決して `numberFormat` に書き込み、セル自身は言語を参照しません。ビューは既定で Unity Localization の現在選択中の言語を使います（toolkit 2.5.0）。別のローカライズシステムを使う場合はビュー側で `GetCurrentLanguage()` をオーバーライドします。
 
 ---
 
@@ -285,7 +281,7 @@ Prefab_InventoryItemDetail  [UiwInventoryItemDetail]
 
 ### 拡張
 
-このクラスを継承して `GetCurrentLanguage()` をオーバーライドすると、ローカライズシステムを接続できます（`UiwInventoryItemSimple` と同じ）。
+数値フォーマットは所属するビューが現在の言語で解決して渡します（`UiwInventoryItemSimple` と同じ）。
 
 ---
 
@@ -394,7 +390,7 @@ Prefab_List  [リーフコンポーネント、例：UiwInventoryItemGridList]
 |------|------|------|
 | `filterContainer` | — | フィルタボタンの親コンテナ |
 | `filterButtonPrefab` | — | フィルタ `Button` プレハブ（タグ名を表示する `Text`/`TMP_Text` 子ノードを含む） |
-| `allLabel` | `全部`（すべて） | 「すべて」ボタンの表示名 |
+| `allLabel` | `全部`（すべて） | 「すべて」ボタンの表示名（`TextValue`、ローカライズ参照を付けられる） |
 | `activeColor` / `inactiveColor` | 金 / 白 | 選択 / 未選択ボタンの normalColor |
 
 | 公開メンバー | 説明 |

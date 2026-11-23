@@ -118,7 +118,7 @@ namespace Ale.Inventory.Runtime.UI
         [Tooltip("是否显示「全部」模板页签（显示所有蓝图）。")]
         public bool            showAllTemplateTab;
         [Tooltip("「全部」模板页签显示名。")]
-        public string          allTemplateLabel = "全部";
+        public TextValue       allTemplateLabel = new TextValue("全部");
 
         // 蓝图模板页签条（实例 / 取值 / 显示名 / 高亮由 UiwTabStrip 统一维护）
         private readonly UiwTabStrip<UiwTabButton, string> _tabStrip
@@ -138,7 +138,7 @@ namespace Ale.Inventory.Runtime.UI
             if (showAllTemplateTab)
             {
                 _templateRefs.Add(null);
-                _templateNames.Add(allTemplateLabel);
+                _templateNames.Add(allTemplateLabel.ResolveText());
             }
             foreach (var t in _templates)
             {
@@ -197,7 +197,7 @@ namespace Ale.Inventory.Runtime.UI
         private void RefreshTitle()
         {
             if (!titleLabel) return;
-            titleLabel.text = string.IsNullOrEmpty(_currentTemplate) ? allTemplateLabel : _currentTemplate;
+            titleLabel.text = string.IsNullOrEmpty(_currentTemplate) ? allTemplateLabel.ResolveText() : _currentTemplate;
         }
         #endregion
 

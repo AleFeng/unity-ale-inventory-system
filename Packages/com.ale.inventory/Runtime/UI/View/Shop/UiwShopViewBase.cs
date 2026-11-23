@@ -56,7 +56,7 @@ namespace Ale.Inventory.Runtime.UI
             ShopCommodityGroup activeGroup, List<KeyValuePair<ShopCommodity, bool>> result) => false;
 
         /// <summary>总价文本前缀。默认「售卖总价前缀」；回收子类覆写为「总收益前缀」。</summary>
-        protected virtual string TotalPrefix => sellTotalPrefix;
+        protected virtual string TotalPrefix => sellTotalPrefix.ResolveText();
 
         /// <summary>判断某货币的合计消耗是否超出持有量（仅售卖需要，用于变红）。默认不超出。</summary>
         protected virtual bool IsOverBudget(string currencyId, int amount) => false;
@@ -175,7 +175,9 @@ namespace Ale.Inventory.Runtime.UI
         [Tooltip("页签 Prefab（UiwShopGroupTab）。")]
         public UiwShopGroupTab groupTabPrefab;
         [Tooltip("「全部」页签显示名。")]
-        public string          allTabName = "全部";
+        public TextValue       allTabName = new TextValue("全部");
+        [Tooltip("商品组没有名称时页签的显示名。")]
+        public TextValue       unnamedTabName = new TextValue("未命名");
 
         // 商品组页签条（实例 / 取值 / 显示名 / 高亮由 UiwTabStrip 统一维护）
         private readonly UiwTabStrip<UiwShopGroupTab, ShopCommodityGroup> _tabStrip
@@ -193,12 +195,13 @@ namespace Ale.Inventory.Runtime.UI
             if (shop.showAllFilterTab)
             {
                 _tabGroups.Add(null);
-                _tabNames.Add(allTabName);
+                _tabNames.Add(allTabName.ResolveText());
             }
             foreach (var g in shop.groups)
             {
                 _tabGroups.Add(g);
-                _tabNames.Add(string.IsNullOrEmpty(g.name) ? "未命名" : g.name);
+                string groupName = g.ResolveDisplayName();
+                _tabNames.Add(string.IsNullOrEmpty(groupName) ? unnamedTabName.ResolveText() : groupName);
             }
 
             _tabStrip.Configure(groupTabPrefab, groupTabContainer,
@@ -299,7 +302,7 @@ namespace Ale.Inventory.Runtime.UI
             commodityList.ConfigureFilter(
                 (e, primary, _) => string.IsNullOrEmpty(primary)
                     || (e?.commodity != null && dm != null && dm.ItemHasTag(e.commodity.itemId, primary)),
-                shop.filterTagRefs, showAll: true);
+                shop.filterTagRefs, showAll: true, labelOf: dm != null ? dm.ResolveTagDisplayName : (System.Func<string, string>)null);
 
             // 显示排序（不写运行时）：排序键取商品的道具 ID，复用 CompareSlots 按道具属性比较。
             commodityList.ConfigureSort(
@@ -370,15 +373,15 @@ namespace Ale.Inventory.Runtime.UI
         [Tooltip("正常颜色。")]
         public Color  normalColor        = Color.white;
         [Tooltip("售卖总价前缀。")]
-        public string sellTotalPrefix    = "总价：";
+        public TextValue sellTotalPrefix    = new TextValue("总价：");
         [Tooltip("回收总收益前缀。")]
-        public string recycleTotalPrefix = "总收益：";
+        public TextValue recycleTotalPrefix = new TextValue("总收益：");
         [Tooltip("总价里货币的显示名称取货币道具的哪个属性（空 = 显示货币道具 ID）。")]
         public string currencyNameAttrId = "名称";
         [Tooltip("数量自动下调提示。")]
-        public string adjustHint         = "数量已自动调整（货币 / 容量不足），请再次点击结算。";
+        public TextValue adjustHint         = new TextValue("数量已自动调整（货币 / 容量不足），请再次点击结算。");
         [Tooltip("不支持交易提示。")]
-        public string notSupportedHint   = "该商店类型暂不支持交易。";
+        public TextValue notSupportedHint   = new TextValue("该商店类型暂不支持交易。");
 
         protected bool settling;
 

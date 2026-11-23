@@ -182,11 +182,7 @@ string t2 = locale.Format(value);
 
 ### 扩展
 
-若需要接入本地化数字，可继承 `UiwInventoryItemSimple` 并重写：
-
-```csharp
-protected override string GetCurrentLanguage() => LocalizationManager.CurrentLanguage;
-```
+数字格式由所在视图（`UiwViewBase` 派生）按当前语言解析后写进 `numberFormat`，格子本身不取语言。视图默认取 Unity Localization 当前选中的语言（toolkit 2.5.0），要接别的本地化系统时在视图上重写 `GetCurrentLanguage()`。
 
 ---
 
@@ -285,7 +281,7 @@ Prefab_InventoryItemDetail  [UiwInventoryItemDetail]
 
 ### 扩展
 
-继承此类可重写 `GetCurrentLanguage()` 接入本地化系统（同 `UiwInventoryItemSimple`）。
+数字格式由所在视图按当前语言解析后传入（同 `UiwInventoryItemSimple`）。
 
 ---
 
@@ -394,7 +390,7 @@ Prefab_List  [叶子组件，如 UiwInventoryItemGridList]
 |------|------|------|
 | `filterContainer` | — | 过滤按钮父容器 |
 | `filterButtonPrefab` | — | 过滤 `Button` Prefab（含 `Text`/`TMP_Text` 子节点显示标签名） |
-| `allLabel` | `全部` | 「全部」按钮显示名 |
+| `allLabel` | `全部` | 「全部」按钮显示名（`TextValue`，可挂本地化引用） |
 | `activeColor` / `inactiveColor` | 金 / 白 | 选中 / 未选中按钮 normalColor |
 
 | 公开成员 | 说明 |

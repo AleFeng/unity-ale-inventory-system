@@ -182,11 +182,7 @@ Shows only the **icon** and **count**, suited for scenarios like currency item b
 
 ### Extension
 
-To integrate localized numbers, inherit `UiwInventoryItemSimple` and override:
-
-```csharp
-protected override string GetCurrentLanguage() => LocalizationManager.CurrentLanguage;
-```
+The number format is resolved by the owning view (`UiwViewBase`-derived) for the current language and written into `numberFormat`; the cell itself does not look up the language. Views use the language currently selected in Unity Localization by default (toolkit 2.5.0); override `GetCurrentLanguage()` on the view to use another localization system.
 
 ---
 
@@ -285,7 +281,7 @@ Stack-full condition: the item's `stackLimit > 0` and the current cell's `quanti
 
 ### Extension
 
-Inherit this class to override `GetCurrentLanguage()` to integrate the localization system (same as `UiwInventoryItemSimple`).
+The number format is resolved by the owning view for the current language and passed in (same as `UiwInventoryItemSimple`).
 
 ---
 
@@ -394,7 +390,7 @@ Presents filter items as function-tag buttons (with a fixed leading "All"), mana
 |------|------|------|
 | `filterContainer` | — | The parent container for filter buttons |
 | `filterButtonPrefab` | — | The filter `Button` Prefab (with a `Text`/`TMP_Text` child showing the tag name) |
-| `allLabel` | `全部` (All) | The "All" button display name |
+| `allLabel` | `全部` (All) | The "All" button display name (`TextValue`, can carry a localization reference) |
 | `activeColor` / `inactiveColor` | gold / white | The normalColor of selected / unselected buttons |
 
 | Public Member | Description |

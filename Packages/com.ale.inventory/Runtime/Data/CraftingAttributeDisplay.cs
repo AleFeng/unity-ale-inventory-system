@@ -1,4 +1,5 @@
 using System;
+using Ale.Toolkit.Runtime;
 
 namespace Ale.Inventory.Runtime
 {
@@ -11,6 +12,16 @@ namespace Ale.Inventory.Runtime
     {
         /// <summary>显示在 UI 上的标签名称（如「等级」「价值」）。</summary>
         public string label;
+
+        /// <summary>可本地化的标签名（可选）；非空时优先于 <see cref="label"/>，见 <see cref="ResolveLabel"/>。</summary>
+        public TextValue labelText = new TextValue();
+
+        /// <summary>标签显示名：<see cref="labelText"/>（当前语言）→ <see cref="label"/>。</summary>
+        public string ResolveLabel()
+        {
+            string text = labelText != null ? labelText.ResolveText() : null;
+            return string.IsNullOrEmpty(text) ? label : text;
+        }
 
         /// <summary>关联的属性字段 ID（道具系统中道具模板/功能标签定义的属性字段）。</summary>
         public string attrId;
@@ -26,6 +37,6 @@ namespace Ale.Inventory.Runtime
         }
 
         /// <summary>深拷贝。</summary>
-        public CraftingAttributeDisplay Clone() => new CraftingAttributeDisplay(label, attrId);
+        public CraftingAttributeDisplay Clone() => new CraftingAttributeDisplay(label, attrId) { labelText = labelText?.Clone() ?? new TextValue() };
     }
 }

@@ -1,11 +1,8 @@
+using Ale.Toolkit.Runtime;
 using Ale.Toolkit.Runtime.UI;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-
-#if ATK_LOCALIZATION
-using UnityEngine.Localization.Components;
-#endif
 
 namespace Ale.Inventory.Runtime.UI
 {
@@ -26,11 +23,7 @@ namespace Ale.Inventory.Runtime.UI
 
         [Header("空状态")]
         [Tooltip("无任何属性加成时，用 entryPrefab 显示一条提示；为空则空状态下什么都不显示。")]
-        public string emptyText = "无属性加成";
-        
-#if ATK_LOCALIZATION
-        [SerializeField] private LocalizeStringEvent emptyTextLocalized;
-#endif
+        public TextValue emptyText = new TextValue("无属性加成");
 
         // 标题行与条目行是两种预制体、却交错排在同一父节点下，故用两个池分别复用，
         // 再按统一的 sibling 序号排回交错顺序（原实现每次 Refresh 都销毁重建全部行）。
@@ -95,31 +88,18 @@ namespace Ale.Inventory.Runtime.UI
             }
 
             // 空状态：没有任何可显示的属性加成时，用条目预制体显示一条提示文本（数值留空）。
-            if (sibling == 0 && !string.IsNullOrEmpty(emptyText))
+            if (sibling == 0 && !emptyText.IsEmpty)
             {
                 var empty = _entryPool.Next();
                 if (empty)
                 {
-                    empty.SetData(ResolveEmptyText(), string.Empty);
+                    empty.SetData(emptyText.ResolveText(), string.Empty);
                     empty.transform.SetSiblingIndex(sibling);
                 }
             }
 
             _headerPool.End();
             _entryPool.End();
-        }
-
-        /// <summary>解析空状态提示文本：启用本地化且引用完整时取当前语言文本，否则回退 <see cref="emptyText"/>。</summary>
-        private string ResolveEmptyText()
-        {
-#if ATK_LOCALIZATION
-            if (emptyTextLocalized && emptyTextLocalized.StringReference != null)
-            {
-                var resolved = emptyTextLocalized.StringReference.GetLocalizedString();
-                if (!string.IsNullOrEmpty(resolved)) return resolved;
-            }
-#endif
-            return emptyText;
         }
 
         /// <summary>隐藏所有已生成的条目（实例保留在池中，供下次刷新复用）。</summary>

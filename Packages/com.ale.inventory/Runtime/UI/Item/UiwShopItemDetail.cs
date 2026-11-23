@@ -4,6 +4,7 @@ using UiText = TMPro.TMP_Text;
 using UiText = UnityEngine.UI.Text;
 #endif
 
+using Ale.Toolkit.Runtime;
 using Ale.Toolkit.Runtime.UI;
 using System.Collections.Generic;
 using UnityEngine;
@@ -50,11 +51,11 @@ namespace Ale.Inventory.Runtime.UI
 
         [Header("文本")]
         [Tooltip("售卖剩余次数格式：{0}=剩余, {1}=上限。")]
-        public string sellRemainingFormat = "剩余 {0}/{1}";
+        public TextValue sellRemainingFormat = new TextValue("剩余 {0}/{1}");
         [Tooltip("回收持有量格式：{0}=持有量。")]
-        public string recycleOwnedFormat = "持有 {0}";
-        [Tooltip("无限次数显示文本。")]
-        public string unlimitedText = "∞";
+        public TextValue recycleOwnedFormat = new TextValue("持有 {0}");
+        [Tooltip("售卖次数不限时的整句文本。")]
+        public TextValue sellUnlimitedText = new TextValue("剩余 ∞");
 
         #region 运行时状态
 
@@ -162,14 +163,14 @@ namespace Ale.Inventory.Runtime.UI
             if (_mode == ShopType.Recycle)
             {
                 int owned = shopMgr.GetOwnedCount(_shop, _commodity.itemId);
-                if (remainingText) remainingText.text = string.Format(recycleOwnedFormat, owned);
+                if (remainingText) remainingText.text = string.Format(recycleOwnedFormat.ResolveText(), owned);
             }
             else // 售卖 /（等价交换占位按售卖显示）
             {
                 if (remainingText)
                     remainingText.text = _commodity.tradeLimit < 0
-                        ? "剩余 " + unlimitedText
-                        : string.Format(sellRemainingFormat, remainingTrades, _commodity.tradeLimit);
+                        ? sellUnlimitedText.ResolveText()
+                        : string.Format(sellRemainingFormat.ResolveText(), remainingTrades, _commodity.tradeLimit);
             }
 
             if (counter)

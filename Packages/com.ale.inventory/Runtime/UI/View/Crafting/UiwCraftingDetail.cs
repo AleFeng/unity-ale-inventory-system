@@ -39,11 +39,11 @@ namespace Ale.Inventory.Runtime.UI
         [Tooltip("可制作次数文本（只按材料算，不受蓝图「连续制作次数」上限约束）。")]
         public UiText craftableCountText;
         [Tooltip("可制作次数格式：{0}=次数。")]
-        public string        craftableFormat = "可制作：{0}";
+        public TextValue     craftableFormat = new TextValue("可制作：{0}");
         [Tooltip("主产出持有量文本。")]
         public UiText ownedCountText;
         [Tooltip("主产出持有量格式：{0}=数量。")]
-        public string        ownedFormat = "持有：{0}";
+        public TextValue     ownedFormat = new TextValue("持有：{0}");
 
         [Header("制作次数")]
         [Tooltip("数字计数器组件（+/- 调整制作次数，含长按连发与可选输入框）。")]
@@ -55,9 +55,9 @@ namespace Ale.Inventory.Runtime.UI
         [Tooltip("制作按钮上的文本。可空。")]
         public UiText craftButtonLabel;
         [Tooltip("未制作时按钮文本。")]
-        public string        craftText = "制作";
+        public TextValue     craftText = new TextValue("制作");
         [Tooltip("制作中按钮文本。")]
-        public string        stopText  = "停止制作";
+        public TextValue     stopText  = new TextValue("停止制作");
         [Tooltip("制作进度条（Filled 类型 Image，按 fillAmount 推进）。可空。")]
         public Image         progressFill;
 
@@ -282,7 +282,7 @@ namespace Ale.Inventory.Runtime.UI
             UpdateCraftable();
             UpdateOwned();
             SyncCounter();
-            if (craftButtonLabel) craftButtonLabel.text = _crafting ? stopText : craftText;
+            if (craftButtonLabel) craftButtonLabel.text = (_crafting ? stopText : craftText).ResolveText();
             if (craftButton)      craftButton.interactable = _crafting || _maxCraftable > 0;
         }
 
@@ -292,7 +292,7 @@ namespace Ale.Inventory.Runtime.UI
             if (!craftableCountText) return;
             int byMaterials = (_craftingBlueprint != null && CraftingRuntimeManager.Instance != null)
                 ? CraftingRuntimeManager.Instance.GetMaxCraftableByMaterials(_craftingBlueprint) : 0;
-            craftableCountText.text = string.Format(craftableFormat, byMaterials);
+            craftableCountText.text = string.Format(craftableFormat.ResolveText(), byMaterials);
         }
 
         private void UpdateOwned()
@@ -301,7 +301,7 @@ namespace Ale.Inventory.Runtime.UI
             var main  = _craftingBlueprint != null ? _craftingBlueprint.PrimaryOutput : null;
             int owned = (main != null && CraftingRuntimeManager.Instance != null)
                 ? CraftingRuntimeManager.Instance.GetOwnedAcross(_craftingBlueprint, main.itemId) : 0;
-            ownedCountText.text = string.Format(ownedFormat, owned);
+            ownedCountText.text = string.Format(ownedFormat.ResolveText(), owned);
         }
 
         #endregion
