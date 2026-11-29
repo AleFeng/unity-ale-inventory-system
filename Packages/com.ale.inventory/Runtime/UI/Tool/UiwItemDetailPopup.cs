@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Ale.Toolkit.Runtime;
 using Ale.Toolkit.Runtime.UI;
 using UnityEngine;
 
@@ -23,9 +25,15 @@ namespace Ale.Inventory.Runtime.UI
         [Tooltip("渲染道具详情的组件（复用列表格子 UiwInventoryItemDetail）。")]
         public UiwInventoryItemDetail detail;
 
+        [Header("文本")]
+        [Tooltip("数量文本格式：{0} = 按数字格式写好的持有数量（如「持有 {0}」）。")]
+        public TextValue countFormat = new TextValue("{0}");
+
         // 本次显示的道具：Show 时缓存，OnOpening（根节点已激活）时才写入渲染组件。
         private string _itemId;
         private int    _count;
+        private readonly Dictionary<string, int> _unitPrice = new Dictionary<string, int>();
+        private bool   _hasUnitPrice;
 
         #region 生命周期
 
@@ -51,13 +59,20 @@ namespace Ale.Inventory.Runtime.UI
 
         #region 对外接口
 
-        /// <summary>显示指定道具的详情。<paramref name="count"/> 为持有数量（显示在数量文本）。道具 ID 为空时等同 <see cref="Hide"/>。</summary>
-        public void Show(string itemId, int count)
+        /// <summary>
+        /// 显示指定道具的详情。<paramref name="count"/> 为持有数量（按 <see cref="countFormat"/> 显示在数量文本）；
+        /// <paramref name="unitPrice"/> 非空时价格区显示它（如商店的本店单价），代替道具的价格属性。道具 ID 为空时等同 <see cref="Hide"/>。
+        /// </summary>
+        public void Show(string itemId, int count, IReadOnlyDictionary<string, int> unitPrice = null)
         {
             if (string.IsNullOrEmpty(itemId)) { Hide(); return; }
 
             _itemId = itemId;
             _count  = count;
+            // 拷一份：调用方（商店行）刷新时会换掉自己的单价表
+            _unitPrice.Clear();
+            _hasUnitPrice = unitPrice != null;
+            if (_hasUnitPrice) foreach (var kv in unitPrice) _unitPrice[kv.Key] = kv.Value;
             Open();
         }
 
@@ -73,7 +88,10 @@ namespace Ale.Inventory.Runtime.UI
         {
             // 仓库 ID / 槽位 ID 传空：弹窗里的这一行只用于展示，不应再成为右键菜单的操作目标
             // （ItemContextTarget.IsValid 会因此判否，右键它不会再套一层菜单）。
-            if (detail) detail.SetSlot(null, new RuntimeItemSlot(null, _itemId, _count));
+            if (!detail) return;
+            detail.SetSlot(null, new RuntimeItemSlot(null, _itemId, _count), _hasUnitPrice ? _unitPrice : null);
+            if (detail.countText && !countFormat.IsEmpty)
+                detail.countText.text = string.Format(countFormat.ResolveText(), detail.countText.text);
         }
 
         /// <summary>完全隐藏后清空内容，释放图标句柄。</summary>
@@ -82,6 +100,8 @@ namespace Ale.Inventory.Runtime.UI
             if (detail) detail.SetEmpty();
             _itemId = null;
             _count  = 0;
+            _unitPrice.Clear();
+            _hasUnitPrice = false;
         }
 
         #endregion

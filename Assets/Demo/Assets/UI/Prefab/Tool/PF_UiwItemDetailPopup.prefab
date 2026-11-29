@@ -470,6 +470,8 @@ MonoBehaviour:
   closeOnBlockerClick: 1
   closeOnCancelKey: 1
   detail: {fileID: 2857715867633807808}
+  countFormat:
+    fallback: "持有 {0}"
 --- !u!225 &1859665644747608728
 CanvasGroup:
   m_ObjectHideFlags: 0

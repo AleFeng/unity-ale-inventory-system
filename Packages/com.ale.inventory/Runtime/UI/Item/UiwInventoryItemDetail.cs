@@ -59,7 +59,13 @@ namespace Ale.Inventory.Runtime.UI
 
 
         /// <summary>将此格子绑定到指定仓库的指定 slot，刷新所有显示。</summary>
-        public void SetSlot(string inventoryId, RuntimeItemSlot slot)
+        public void SetSlot(string inventoryId, RuntimeItemSlot slot) => SetSlot(inventoryId, slot, null);
+
+        /// <summary>
+        /// 同 <see cref="SetSlot(string, RuntimeItemSlot)"/>；<paramref name="priceOverride"/> 非空时价格区改显示它
+        /// （货币道具 ID → 金额，如商店的本店单价），不读道具的价格属性。
+        /// </summary>
+        public void SetSlot(string inventoryId, RuntimeItemSlot slot, IReadOnlyDictionary<string, int> priceOverride)
         {
             if (slot == null) { SetEmpty(); return; }
 
@@ -88,23 +94,28 @@ namespace Ale.Inventory.Runtime.UI
             // 价格（StringIntPair 数组：key = 货币道具 ID，value = 数量）
             if (priceContainer)
             {
-                // 未挂载货币格子 Prefab 或道具无价格属性 → 价格区不显示
+                // 未挂载货币格子 Prefab、或（无覆盖价时）道具无价格属性 → 价格区不显示
                 bool show = priceCurrencyPrefab
-                            && item != null && !string.IsNullOrEmpty(priceAttrId);
+                            && (priceOverride != null || (item != null && !string.IsNullOrEmpty(priceAttrId)));
                 if (show)
                 {
-                    var av    = item.GetAttributeValue(priceAttrId);
-                    int count = av != null ? av.Count : 0;
+                    var av    = priceOverride == null ? item.GetAttributeValue(priceAttrId) : null;
+                    int count = priceOverride?.Count ?? (av != null ? av.Count : 0);
 
                     _pricePool.Configure(priceCurrencyPrefab, priceContainer);
                     _pricePool.Begin();
-                    for (int i = 0; i < count; i++)
+                    if (priceOverride != null)
                     {
-                        var cell = _pricePool.Next();
-                        if (!cell) break;
-                        var (currencyId, amount) = av.GetStringIntPair(i);
-                        cell.numberFormat = numberFormat;   // 与商店详情行一致：价格按本行的数字格式显示（1.16.0）
-                        cell.SetItem(currencyId, amount);
+                        foreach (var kv in priceOverride)
+                            if (!AddPriceCell(kv.Key, kv.Value)) break;
+                    }
+                    else
+                    {
+                        for (int i = 0; i < count; i++)
+                        {
+                            var (currencyId, amount) = av.GetStringIntPair(i);
+                            if (!AddPriceCell(currencyId, amount)) break;
+                        }
                     }
                     _pricePool.End();
 
@@ -125,6 +136,16 @@ namespace Ale.Inventory.Runtime.UI
 
             bool isFull = item != null && item.stackLimit > 0 && slot.count >= item.stackLimit;
             SetStackFull(isFull, animate: true);
+        }
+
+        // 价格区追加一个货币格子；池已满（Next 返回空）时返回 false。
+        private bool AddPriceCell(string currencyId, int amount)
+        {
+            var cell = _pricePool.Next();
+            if (!cell) return false;
+            cell.numberFormat = numberFormat;   // 与商店详情行一致：价格按本行的数字格式显示（1.16.0）
+            cell.SetItem(currencyId, amount);
+            return true;
         }
 
         /// <summary>将此格子设为空态（隐藏内容，清空数据）。</summary>

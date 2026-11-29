@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Ale.Toolkit.Runtime;
 using UnityEngine;
 
@@ -214,8 +215,11 @@ namespace Ale.Inventory.Runtime
             if (_itemContextMenuResolved) _itemContextMenu?.Hide();
         }
 
-        /// <summary>显示道具详情弹窗（右键菜单「查看」）。</summary>
-        public void ShowItemDetailPopup(string itemId, int count)
+        /// <summary>
+        /// 显示道具详情弹窗（右键菜单「查看」、商店行点击）。<paramref name="count"/> 显示为持有数量；
+        /// <paramref name="unitPrice"/> 非空时代替道具的价格属性显示（如商店的本店单价）。
+        /// </summary>
+        public void ShowItemDetailPopup(string itemId, int count, IReadOnlyDictionary<string, int> unitPrice = null)
         {
             var popup = EnsureItemDetailPopup();
             if (popup == null)
@@ -224,7 +228,7 @@ namespace Ale.Inventory.Runtime
                                         "道具详情弹窗", ref _itemDetailPopupWarned);
                 return;
             }
-            popup.Show(itemId, count);
+            popup.Show(itemId, count, unitPrice);
         }
 
         /// <summary>关闭道具详情弹窗。未实例化时为无操作。</summary>

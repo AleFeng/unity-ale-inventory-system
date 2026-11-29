@@ -8,6 +8,7 @@ using Ale.Toolkit.Runtime;
 using Ale.Toolkit.Runtime.UI;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Ale.Inventory.Runtime.UI
@@ -18,9 +19,12 @@ namespace Ale.Inventory.Runtime.UI
     /// 剩余可交易次数 / 持有量、以及购买/回收次数的 +/- 选择。由 <see cref="UiwShopViewBase"/> 统一驱动。
     ///
     /// <para>「售卖」按可交易次数（货币是否充足由商店总价栏体现，不在行内钳制）选择次数；
-    /// 「回收」按 min(可交易次数, 持有量) 钳制。道具缺失 / 无法交易时整体置灰且不可交互。</para>
+    /// 「回收」按 min(可交易次数, 持有量) 钳制。道具缺失 / 无法交易时整体置灰、+/- 不可用，
+    /// 但仍可悬停高亮、点开详情。</para>
+    /// <para>左键点击本行（+/- 按钮会先接住点击）经 <see cref="InventoryRuntimeManager.ShowItemDetailPopup"/>
+    /// 弹出道具详情，带本行单价与交易仓库里的持有量（<see cref="showDetailOnClick"/>）。</para>
     /// </summary>
-    public class UiwShopItemDetail : UiwInventoryItemBase
+    public class UiwShopItemDetail : UiwInventoryItemBase, IPointerClickHandler
     {
         [Header("交易信息")]
         [Tooltip("剩余可交易次数（售卖）/ 持有量（回收）文本。")]
@@ -42,8 +46,12 @@ namespace Ale.Inventory.Runtime.UI
         [Tooltip("无限可交易次数时，可选次数的上限。")]
         public int maxQuantityPerOrder = 999;
         
+        [Header("详情弹窗")]
+        [Tooltip("左键点击本行时弹出道具详情弹窗（显示本行单价与持有量）。")]
+        public bool showDetailOnClick = true;
+
         [Header("置灰")]
-        [Tooltip("不可交易（道具缺失 / 未持有）时用于整体置灰的 CanvasGroup。可空。")]
+        [Tooltip("不可交易（道具缺失 / 未持有 / 售罄）时用于整体置灰的 CanvasGroup。置灰时仍收射线（可悬停、点开详情），+/- 由 interactable 停用。可空。")]
         public CanvasGroup interactableGroup;
         [Range(0f, 1f)]
         [Tooltip("置灰时的不透明度。")]
@@ -120,6 +128,21 @@ namespace Ale.Inventory.Runtime.UI
             ClearItemLabels();
             if (counter) counter.SetValue(0, notify: false);
             gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// 左键点击：弹出本行道具的详情（本行单价 + 交易仓库里的持有量）。+/- 是按钮，点击先被它们接住，不会走到这里。
+        /// 拖拽滚动列表松手时不弹。
+        /// </summary>
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (!showDetailOnClick || _commodity == null) return;
+            if (eventData == null || eventData.button != PointerEventData.InputButton.Left || eventData.dragging) return;
+
+            var mgr = InventoryRuntimeManager.Instance;
+            if (mgr == null) return;
+            int owned = ShopRuntimeManager.Instance.GetOwnedCount(_shop, _commodity.itemId);
+            mgr.ShowItemDetailPopup(_commodity.itemId, owned, _unitPrice);
         }
 
         /// <summary>设置交易次数（计数器钳制到 [0, 最大可交易]），变化时刷新本行并通知 owner 更新总价。</summary>
@@ -225,7 +248,7 @@ namespace Ale.Inventory.Runtime.UI
             {
                 interactableGroup.alpha          = disabled ? disabledAlpha : 1f;
                 interactableGroup.interactable   = !disabled;
-                interactableGroup.blocksRaycasts = !disabled;
+                interactableGroup.blocksRaycasts = true;   // 置灰的行照样能悬停、点开详情
             }
             // +/- 可用性由计数器按可交互状态与边界控制（见 UiwNumberCounter.SetInteractable）
         }

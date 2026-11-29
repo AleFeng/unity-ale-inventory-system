@@ -6,6 +6,8 @@
         "Ale.Toolkit.Runtime.UI",
         "Ale.Inventory.Runtime",
         "Ale.Inventory.Runtime.UI",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

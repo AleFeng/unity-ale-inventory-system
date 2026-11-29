@@ -9,6 +9,7 @@ using Ale.Toolkit.Runtime;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Ale.Inventory.Runtime.UI
@@ -22,6 +23,7 @@ namespace Ale.Inventory.Runtime.UI
     /// <see cref="SetTooltipItemId"/>，鼠标悬停即弹出该道具的详情。弹窗为全局唯一，经
     /// <see cref="InventoryRuntimeManager.ShowItemTooltip"/> / <see cref="InventoryRuntimeManager.HideItemTooltip"/> 统一调用；
     /// 进入 / 移出 / 停用三条路径由基类 <see cref="UiwHoverTooltipSource"/> 统一处理。</para>
+    /// <para>悬停高亮为「可选能力」：配置 <see cref="hoverBorder"/> 后，悬停时该图片淡入到 <see cref="hoverAlpha"/>，移开淡出，停用时复位。</para>
     /// </summary>
     public abstract class UiwInventoryItemBase : UiwListFadeCell
     {
@@ -296,6 +298,55 @@ namespace Ale.Inventory.Runtime.UI
             if (HoverTooltipShown && itemId != _tooltipItemId) HideHoverTooltipIfShowing();
             _tooltipItemId = itemId;
             _tooltipCount  = count;
+        }
+
+        #endregion
+
+        #region 悬停高亮
+
+        [Header("悬停高亮")]
+        [Tooltip("悬停时淡入的高亮图片（通过 Color.a 控制透明度，初始 alpha=0）。未配置则不高亮。")]
+        public Image hoverBorder;
+        [Tooltip("悬停高亮淡入淡出时长（秒）。")]
+        public float hoverFadeDuration = 0.15f;
+        [Range(0f, 1f)]
+        [Tooltip("悬停时高亮图片淡入到的不透明度。整行底色这类大面积高亮可调低（如 0.1）。")]
+        public float hoverAlpha = 1f;
+
+        private ToolkitTweenHandle _hoverFade; // 悬停高亮淡入淡出句柄，用于打断正在进行的动画
+
+        public override void OnPointerEnter(PointerEventData eventData)
+        {
+            base.OnPointerEnter(eventData);   // 保留基类的悬停详情弹窗能力
+            if (!hoverBorder) return;
+            _hoverFade.Kill();
+            _hoverFade = ToolkitTween.FadeGraphic(hoverBorder, hoverAlpha, hoverFadeDuration);
+        }
+
+        public override void OnPointerExit(PointerEventData eventData)
+        {
+            base.OnPointerExit(eventData);
+            if (!hoverBorder) return;
+            _hoverFade.Kill();
+            _hoverFade = ToolkitTween.FadeGraphic(hoverBorder, 0f, hoverFadeDuration);
+        }
+
+        /// <summary>
+        /// 立即取消悬停高亮（无动画，打断正在进行的淡入并将高亮 alpha 归零）。
+        /// 用于本物体即将被停用、Unity 不会派发 <see cref="OnPointerExit"/> 而导致高亮残留的场景。
+        /// </summary>
+        public void ClearHoverHighlight()
+        {
+            _hoverFade.Kill();
+            if (!hoverBorder) return;
+            var c = hoverBorder.color; c.a = 0f; hoverBorder.color = c;
+        }
+
+        // Tween 不随 GameObject 停用而停止：回收 / 停用时打断并复位，否则高亮会残留到对象池复用后的另一个道具上。
+        protected override void OnDisable()
+        {
+            base.OnDisable();   // 关闭本格可能残留的悬停详情弹窗
+            ClearHoverHighlight();
         }
 
         #endregion

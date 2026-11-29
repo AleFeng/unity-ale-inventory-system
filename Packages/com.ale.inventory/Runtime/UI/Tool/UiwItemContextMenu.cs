@@ -129,12 +129,13 @@ namespace Ale.Inventory.Runtime.UI
             return data == null || data.IsItemDiscardable(itemId);
         }
 
-        /// <summary>查看：弹出可关闭的道具详情弹窗。</summary>
+        /// <summary>查看：弹出可关闭的道具详情弹窗，数量显示该道具在所在仓库里的总数（不知道仓库时取本格数量）。</summary>
         private static void View(ItemContextTarget target)
         {
             var mgr = InventoryRuntimeManager.Instance;
             if (mgr == null) return;
-            mgr.ShowItemDetailPopup(target.ItemId, target.Count);
+            int owned = string.IsNullOrEmpty(target.InventoryId) ? target.Count : mgr.GetTotalCount(target.InventoryId, target.ItemId);
+            mgr.ShowItemDetailPopup(target.ItemId, owned);
         }
 
         /// <summary>

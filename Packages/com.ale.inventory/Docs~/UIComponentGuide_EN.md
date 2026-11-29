@@ -256,6 +256,9 @@ Steps:
 |------|------|------|
 | `hoverBorder` | — | The border `Image` that fades in on hover (initial `Color.a = 0`) |
 | `hoverFadeDuration` | `0.15` | Fade in/out duration (seconds) |
+| `hoverAlpha` | `1` | Opacity the highlight fades in to on hover; lower it (e.g. `0.1`) for large highlights such as a whole-row tint |
+
+The hover highlight lives on `UiwInventoryItemBase` (since 1.25.0), so every item display component — including the shop row `UiwShopItemDetail` — gets it once `hoverBorder` is assigned; it resets automatically on disable / recycle.
 
 **Stack-full hint**
 
@@ -622,7 +625,8 @@ Sections 2–9 focus on the backpack UI. The shop and crafting screens and other
 `Runtime/UI/View/Shop/`: `UiwShopViewBase` + the type-specialized `UiwSellShopView` (sell), `UiwRecycleShopView` (recycle), `UiwBarterShopView` (placeholder).
 
 - Reuses `UiwCurrencyBar` (currency bar), `UiwFilterTabBar` (filter), `UiwShopGroupTab` (product-group tabs).
-- Product cells use `UiwShopItemDetail` (quality background + icon + name / unit price + remaining tradeable count + quantity selector).
+- Product cells use `UiwShopItemDetail` (quality background + icon + name / unit price + remaining tradeable count + quantity selector). Assign `hoverBorder` for a hover highlight; with `showDetailOnClick` (on by default) a left click on the row opens the item detail popup (`InventoryRuntimeManager.ShowItemDetailPopup`) with the row's unit price and the count held in the trade inventory — clicks on the +/- buttons don't trigger it. Rows grayed out because they are sold out / not tradeable can still be hovered and opened; only +/- are disabled.
+- Item detail popup `UiwItemDetailPopup`: when `unitPrice` in `Show(itemId, count, unitPrice)` is non-null, the price area shows it instead of the item's price attribute; the count is shown through `countFormat` (default `{0}`, e.g. "Owned {0}"). The context menu's "View" passes the item's total count in its inventory.
 - The product list uses the virtual-scroll `UiwShopCommodityList` (attached to the ScrollRect root, wiring `cellPrefab` / `scrollRect` / `content`; Content has no LayoutGroup). **The selected trade count is stored in the data model `ShopCommodityEntry.times` (not on the cell)**: virtual scrolling keeps only visible cells, so the count must be stored in the data model to survive paging / scrolling off-screen; the cart total and checkout are aggregated over **all product data** (`UiwShopViewBase.Entries`), not the visible cells.
 - Behavior (price, trade, refresh) — see [Shop System](ShopSystem_EN.md).
 

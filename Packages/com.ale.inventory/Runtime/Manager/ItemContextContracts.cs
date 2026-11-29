@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ale.Inventory.Runtime
@@ -60,8 +61,11 @@ namespace Ale.Inventory.Runtime
     /// </summary>
     public interface IItemDetailPopup
     {
-        /// <summary>显示指定道具的详情。<paramref name="count"/> 为持有数量（显示在数量文本）。</summary>
-        void Show(string itemId, int count);
+        /// <summary>
+        /// 显示指定道具的详情。<paramref name="count"/> 为持有数量（显示在数量文本）；
+        /// <paramref name="unitPrice"/> 非空时价格区显示它（货币道具 ID → 金额，如商店的本店单价），代替道具的价格属性。
+        /// </summary>
+        void Show(string itemId, int count, IReadOnlyDictionary<string, int> unitPrice = null);
 
         /// <summary>关闭弹窗。未打开时为无操作。</summary>
         void Hide();

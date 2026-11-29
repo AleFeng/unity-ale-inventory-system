@@ -6,6 +6,33 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.25.0] - 2026-11-29
+
+**商店行可悬停高亮、点击查看详情。** 商店商品格 `UiwShopItemDetail` 此前没有悬停高亮，也没有入口打开道具详情；售罄 / 不可交易的行置灰时连射线也关了，悬停与点击都收不到。
+
+### 新增
+
+- `UiwShopItemDetail.showDetailOnClick`（默认开）：左键点击本行经 `InventoryRuntimeManager.ShowItemDetailPopup` 弹出道具详情，带本行单价与交易仓库里的持有量；+/- 按钮会先接住点击，拖拽滚动松手时也不弹。
+- `UiwInventoryItemBase.hoverAlpha`（默认 `1`）：悬停高亮淡入到的不透明度，整行底色这类大面积高亮可调低。
+- `IItemDetailPopup.Show` / `InventoryRuntimeManager.ShowItemDetailPopup` 增加可选参数 `unitPrice`（货币道具 ID → 金额）：非空时价格区显示它，代替道具的价格属性（商店传本店单价）。
+- `UiwInventoryItemDetail.SetSlot(inventoryId, slot, priceOverride)` 重载：同上，按给定价格显示价格区。
+- `UiwItemDetailPopup.countFormat`（`TextValue`，默认 `{0}`）：数量文本格式，如「持有 {0}」。
+
+### 变更
+
+- 悬停高亮（`hoverBorder`、`hoverFadeDuration`、`ClearHoverHighlight`）由 `UiwInventoryItemSlotBase` 上移到 `UiwInventoryItemBase`，所有道具显示组件配上 `hoverBorder` 即可用，停用时自动复位。字段名不变，已有预制体上的配置原样保留。
+- 商店行置灰时只停用交互（`CanvasGroup.interactable = false`，+/- 不可用），不再关掉 `blocksRaycasts`：置灰的行仍可悬停、点开详情。
+- 右键菜单「查看」传给详情弹窗的数量由本格数量改为该道具在所在仓库里的总数（不知道仓库时仍取本格数量）。
+- 样例：`PF_UiwShopItemDetail` 加整行高亮图 `HoverBorder`（白色，`hoverAlpha` 0.1，不挡射线、不参与布局）；`PF_UiwItemDetailPopup` 的数量格式填「持有 {0}」。
+
+### 升级注意
+
+- 实现了 `IItemDetailPopup` 的自定义弹窗，`Show` 要加上第三个参数 `IReadOnlyDictionary<string, int> unitPrice = null`。
+
+### 文档
+
+- `UIComponentGuide` 的悬停高亮表补 `hoverAlpha`，商店界面一节补商店行的悬停与点击、详情弹窗的单价与数量格式。
+
 ## [1.24.0] - 2026-11-23
 
 **配置数据的显示文字可本地化。** 道具名、描述与货币名在界面上读的是纯文本 fallback（`AsString`），挂了本地化引用也用不上；装备槽位名、槽位列表名、商店分组页签名、制作蓝图的属性行标签是普通字符串字段。需要 `com.ale.toolkit` 2.6.0。

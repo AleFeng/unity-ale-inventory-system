@@ -10,10 +10,9 @@ namespace Ale.Inventory.Runtime.UI
     /// 道具格子（槽位）显示组件的中间基类，供 <see cref="UiwInventoryItemCell"/> 和
     /// <see cref="UiwInventoryItemDetail"/> 继承。
     ///
-    /// <para>名称 / 图标 / 数量 / 品质背景等显示字段与方法已统一上移至
+    /// <para>名称 / 图标 / 数量 / 品质背景 / 悬停高亮等显示字段与方法已统一上移至
     /// <see cref="UiwInventoryItemBase"/>；本中间基类在其基础上增加：</para>
     /// <list type="bullet">
-    ///   <item>悬停高亮（<see cref="IPointerEnterHandler"/> / <see cref="IPointerExitHandler"/>）</item>
     ///   <item>堆叠已满提示（Tween 淡入淡出）</item>
     ///   <item>拖拽整理（<see cref="dragHandler"/>）</item>
     /// </list>
@@ -22,10 +21,9 @@ namespace Ale.Inventory.Runtime.UI
     {
         protected override void OnDisable()
         {
-            base.OnDisable();   // 关闭本格可能残留的详情弹窗（停用不会派发 PointerExit）
-            // [B6] Tween 不随 GameObject 停用而自动停止（协程会被 Unity 自动停）：回收 / 停用时打断悬停 & 堆叠
-            // 淡入并复位 alpha=0，否则正在淡入的高亮边框会残留到对象池复用后的另一个道具上。
-            ClearHoverHighlight();
+            base.OnDisable();   // 关闭本格可能残留的详情弹窗、复位悬停高亮（停用不会派发 PointerExit）
+            // [B6] Tween 不随 GameObject 停用而自动停止（协程会被 Unity 自动停）：回收 / 停用时打断堆叠提示的
+            // 淡入并复位 alpha=0，否则会残留到对象池复用后的另一个道具上。
             ClearStackFull();
         }
 
@@ -120,45 +118,6 @@ namespace Ale.Inventory.Runtime.UI
             mgr.ShowItemContextMenu(
                 new ItemContextTarget(_inventoryId, _slotId, _itemId, _displayedCount),
                 eventData.position);
-        }
-
-        #endregion
-
-        #region 悬停高亮
-
-        [Header("悬停高亮")]
-        [Tooltip("悬停时淡入的高亮边框图片（通过 Color.a 控制透明度，初始 alpha=0）。")]
-        public Image hoverBorder;
-        [Tooltip("悬停高亮淡入淡出时长（秒）。")]
-        public float hoverFadeDuration = 0.15f;
-
-        private ToolkitTweenHandle _hoverFade; // 悬停高亮淡入淡出句柄，用于打断正在进行的动画
-
-        public override void OnPointerEnter(PointerEventData eventData)
-        {
-            base.OnPointerEnter(eventData);   // 保留基类的悬停详情弹窗能力
-            if (!hoverBorder) return;
-            _hoverFade.Kill();
-            _hoverFade = ToolkitTween.FadeGraphic(hoverBorder, 1f, hoverFadeDuration);
-        }
-
-        public override void OnPointerExit(PointerEventData eventData)
-        {
-            base.OnPointerExit(eventData);
-            if (!hoverBorder) return;
-            _hoverFade.Kill();
-            _hoverFade = ToolkitTween.FadeGraphic(hoverBorder, 0f, hoverFadeDuration);
-        }
-
-        /// <summary>
-        /// 立即取消悬停高亮（无动画，打断正在进行的淡入并将边框 alpha 归零）。
-        /// 用于本物体即将被停用、Unity 不会派发 <see cref="OnPointerExit"/> 而导致高亮残留的场景。
-        /// </summary>
-        public void ClearHoverHighlight()
-        {
-            _hoverFade.Kill();
-            if (!hoverBorder) return;
-            var c = hoverBorder.color; c.a = 0f; hoverBorder.color = c;
         }
 
         #endregion
