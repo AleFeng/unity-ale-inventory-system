@@ -6,6 +6,18 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.26.0] - 2026-11-30
+
+**仓库视图可加额外过滤。** 商店、制作、装备候选这些列表走列表基类的「过滤 → 排序」管线，宿主可用 `SetExtraFilter` 叠一层自己的过滤（如按品质）；仓库视图 `UiwInventoryView` 把槽位直接交给列表、不走这条管线，刷新方法又是私有的，宿主加不进去。
+
+### 新增
+
+- `UiwInventoryView.SetExtraFilter(predicate, refresh = true)`：额外过滤谓词，与过滤页签取交集，只改显示、不改仓库与整理结果；切换仓库页签、重新打开都保留，传 `null` 清除。开着它时网格列表按「已过滤」显示（不补拖拽整理的空格），与过滤页签选了非「全部」时相同。
+
+### 文档
+
+- `UIComponentGuide` 的筛选 / 排序管线一节与 `UiwInventoryView` 的公开 API 补 `SetExtraFilter`。
+
 ## [1.25.0] - 2026-11-29
 
 **商店行可悬停高亮、点击查看详情。** 商店商品格 `UiwShopItemDetail` 此前没有悬停高亮，也没有入口打开道具详情；售罄 / 不可交易的行置灰时连射线也关了，悬停与点击都收不到。

@@ -142,6 +142,8 @@ namespace Ale.Inventory.Runtime.UI
             // 显示过滤：根据选中页签的功能标签ID匹配。空槽移除，此状态下进行拖拽整理，不能够确定 道具格子的准确位置。
             if (!string.IsNullOrEmpty(_activeFilter))
                 itemSlotsDisplay.RemoveAll(s => string.IsNullOrEmpty(s.itemId) || !dm.ItemHasTag(s.itemId, _activeFilter));
+            if (_extraFilter != null)
+                itemSlotsDisplay.RemoveAll(s => string.IsNullOrEmpty(s.itemId) || !_extraFilter(s));
 
             // 非拖拽整理模式：
             if (!isDragSort)
@@ -170,7 +172,7 @@ namespace Ale.Inventory.Runtime.UI
             else if (itemGridList)
             {
                 // 过滤页签非"全部"时，传入 filtered=true：网格仅显示筛选后的道具格，隐藏被过滤掉的格子与空格。
-                bool filtered = !string.IsNullOrEmpty(_activeFilter);
+                bool filtered = !string.IsNullOrEmpty(_activeFilter) || _extraFilter != null;
                 // 内容变化（拖拽换位 / 堆叠 / 数量增减）走增量差异刷新：保留滚动位置，只重绑数据变化的可见格；
                 // 切页 / 过滤 / 排序 / 切视图等则全量重建并回到起点。
                 if (preserveScroll) itemGridList.RefreshItemSlotList(invId, itemSlotsDisplay, filtered);
@@ -358,6 +360,19 @@ namespace Ale.Inventory.Runtime.UI
         {
             _activeFilter = tagName;
             RefreshItemList();
+        }
+
+        private System.Func<RuntimeItemSlot, bool> _extraFilter; // 宿主自管状态的额外过滤；null = 无
+
+        /// <summary>
+        /// 设置额外过滤谓词（如按品质，状态由宿主自管）：与过滤页签取交集，只改显示、不改仓库与整理结果；
+        /// 切换仓库页签、重新打开都保留，传 null 清除。<paramref name="refresh"/> 决定是否立即刷新道具列表。
+        /// 同 <see cref="UiwVirtualListBase{TData,TCell}.SetExtraFilter"/>。
+        /// </summary>
+        public void SetExtraFilter(System.Func<RuntimeItemSlot, bool> predicate, bool refresh = true)
+        {
+            _extraFilter = predicate;
+            if (refresh) RefreshItemList();
         }
         #endregion
         

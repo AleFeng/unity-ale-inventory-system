@@ -440,7 +440,7 @@ source entries → primary/secondary tab filter (filterBar / secondaryFilterBar)
 | `SetSourceItems(items, preserveScroll=false)` | Set source data, triggering filter → sort → display |
 
 - **Reuse scope**: the shop product list (`UiwShopCommodityList`) and crafting blueprint list both use this pipeline; `UiwShopViewBase` directly supports `UiwFilterTabBar` / `UiwSortToolbar`.
-- **Backpack exception**: because the backpack couples drag sorting (`dragSort`) with writing runtime sort, etc., it keeps its own filter / sort logic and does not use this pipeline.
+- **Backpack exception**: because the backpack couples drag sorting (`dragSort`) with writing runtime sort, etc., it keeps its own filter / sort logic and does not use this pipeline; for an extra filter it has its own `UiwInventoryView.SetExtraFilter` (1.26.0, see §8).
 
 ---
 
@@ -512,6 +512,9 @@ using Ale.Inventory.Runtime.UI;
 
 // Open the backpack (pass the warehouse ID array to show, with an optional default filter tag)
 inventoryView.Open(new[] { "backpack", "stash" }, defaultFilter: null);
+
+// Extra filter (e.g. by quality; the host owns its state): intersected with the filter tabs, display only; pass null to clear
+inventoryView.SetExtraFilter(slot => MyQualityOf(slot.itemId) == 3);
 
 // Close the backpack
 inventoryView.Close();

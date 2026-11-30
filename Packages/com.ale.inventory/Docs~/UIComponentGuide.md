@@ -440,7 +440,7 @@ Prefab_List  [叶子组件，如 UiwInventoryItemGridList]
 | `SetSourceItems(items, preserveScroll=false)` | 设置源数据，触发筛选 → 排序 → 显示 |
 
 - **复用范围**：商店商品列表（`UiwShopCommodityList`）、制作蓝图列表均走此管线；`UiwShopViewBase` 直接支持 `UiwFilterTabBar` / `UiwSortToolbar`。
-- **背包例外**：背包因拖拽整理（`dragSort`）与写运行时排序等耦合，保留其自有筛选 / 排序逻辑，不走本管线。
+- **背包例外**：背包因拖拽整理（`dragSort`）与写运行时排序等耦合，保留其自有筛选 / 排序逻辑，不走本管线；额外筛选另有同名入口 `UiwInventoryView.SetExtraFilter`（1.26.0，见 §8）。
 
 ---
 
@@ -512,6 +512,9 @@ using Ale.Inventory.Runtime.UI;
 
 // 打开背包（传入要显示的仓库 ID 数组，可选默认过滤标签）
 inventoryView.Open(new[] { "backpack", "stash" }, defaultFilter: null);
+
+// 额外筛选（如按品质；状态由宿主自管）：与过滤页签取交集，只改显示；传 null 清除
+inventoryView.SetExtraFilter(slot => MyQualityOf(slot.itemId) == 3);
 
 // 关闭背包
 inventoryView.Close();

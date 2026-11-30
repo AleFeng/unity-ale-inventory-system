@@ -440,7 +440,7 @@ Prefab_List  [リーフコンポーネント、例：UiwInventoryItemGridList]
 | `SetSourceItems(items, preserveScroll=false)` | ソースデータを設定、フィルタ → ソート → 表示 を発火 |
 
 - **再利用範囲**：ショップ商品リスト（`UiwShopCommodityList`）、クラフトブループリントリストはいずれもこのパイプラインを通す。`UiwShopViewBase` は `UiwFilterTabBar` / `UiwSortToolbar` を直接サポート。
-- **バックパックの例外**：バックパックはドラッグ整理（`dragSort`）とランタイムソート書き込みなどが結合しているため、自身のフィルタ / ソートロジックを保持し、本パイプラインを通しません。
+- **バックパックの例外**：バックパックはドラッグ整理（`dragSort`）とランタイムソート書き込みなどが結合しているため、自身のフィルタ / ソートロジックを保持し、本パイプラインを通しません。追加フィルタには専用の `UiwInventoryView.SetExtraFilter`（1.26.0、§8 参照）があります。
 
 ---
 
@@ -512,6 +512,9 @@ using Ale.Inventory.Runtime.UI;
 
 // バックパックを開く（表示する倉庫 ID 配列を渡す、既定フィルタタグは任意）
 inventoryView.Open(new[] { "backpack", "stash" }, defaultFilter: null);
+
+// 追加フィルタ（例：品質で絞る。状態はホストが管理）：フィルタタブと積集合を取り、表示のみ変える。null で解除
+inventoryView.SetExtraFilter(slot => MyQualityOf(slot.itemId) == 3);
 
 // バックパックを閉じる
 inventoryView.Close();
