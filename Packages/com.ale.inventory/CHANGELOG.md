@@ -6,6 +6,18 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.27.0] - 2026-11-30
+
+**制作视图在未选模板时也排序。** 「全部」页签或没有模板页签时，`UiwCraftingView` 给蓝图列表的排序条件是空的，列表上配了排序栏也不排。
+
+### 变更
+
+- 未选模板（「全部」页签、或没配模板页签）时，蓝图列表的排序条件取第一个蓝图模板的整理设置（`sortPriorities` / `sortTiebreakers`）。选了模板时仍取所选模板的。
+
+### 文档
+
+- `CraftingSystem` 的过滤管线一句补上未选模板时的排序来源。
+
 ## [1.26.0] - 2026-11-30
 
 **仓库视图可加额外过滤。** 商店、制作、装备候选这些列表走列表基类的「过滤 → 排序」管线，宿主可用 `SetExtraFilter` 叠一层自己的过滤（如按品质）；仓库视图 `UiwInventoryView` 把槽位直接交给列表、不走这条管线，刷新方法又是私有的，宿主加不进去。

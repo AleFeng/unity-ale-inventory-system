@@ -241,13 +241,15 @@ namespace Ale.Inventory.Runtime.UI
         // 排序栏引用已移到蓝图列表组件（UiwCraftingBlueprintList 继承的 UiwVirtualListBase）上，
         // 排序管线由列表基类内建；本视图只在模板切换时把「排序键 + 排序条件」配置给列表。
 
-        /// <summary>配置蓝图列表的显示排序：排序键取蓝图主产物道具 ID，条件来自所选模板的整理设置。</summary>
+        /// <summary>
+        /// 配置蓝图列表的显示排序：排序键取蓝图主产物道具 ID，条件来自所选模板的整理设置；
+        /// 未选模板（「全部」页签或没有模板页签）时取第一个模板的。
+        /// </summary>
         private void ConfigureBlueprintSort()
         {
             if (!blueprintList) return;
-            var sps = _currentTemplateObj != null ? _currentTemplateObj.sortPriorities : null;
-            var tbs = _currentTemplateObj != null ? _currentTemplateObj.sortTiebreakers : null;
-            blueprintList.ConfigureSort(MainItemId, _db, sps, tbs);
+            var template = _currentTemplateObj ?? (_templates.Count > 0 ? _templates[0] : null);
+            blueprintList.ConfigureSort(MainItemId, _db, template?.sortPriorities, template?.sortTiebreakers);
         }
         #endregion
 
