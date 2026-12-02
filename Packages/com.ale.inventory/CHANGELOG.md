@@ -6,6 +6,19 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.27.1] - 2026-12-02
+
+**装备候选列表右键不弹菜单。** 候选格把几个装备仓库里的同款合成一格，绑定时槽位 ID 是空的；右键菜单要求真实槽位（`ItemContextTarget.IsValid`），于是右键什么都不弹，1.14.0 起候选格就没有右键操作。
+
+### 修复
+
+- `EquipmentCandidateEntry` 新增 `slotId`：来源仓库里第一个持有该道具的槽位（构造函数加可选参数，旧写法照常编译）。`UiwEquipmentCandidateList` 绑格子时带上它，右键菜单恢复：「查看」显示该道具在来源仓库里的总数，「丢弃」的上限取这个槽位的实时数量，装备界面追加的「装备」从来源仓库取。格子上的数量仍显示跨仓库的合计持有量。
+- 候选汇总拆成受保护的静态方法 `CollectCandidates`（来源仓库列表、取槽位的委托、槽位限制），子类与测试可直接复用。
+
+### 文档
+
+- `EquipmentSystem`、`UIComponentGuide`（中 / 英 / 日）里候选列表的「右键快速装备」改为右键弹操作菜单、菜单里的「装备」即快速装备（1.14.0 起已是这样）。
+
 ## [1.27.0] - 2026-11-30
 
 **制作视图在未选模板时也排序。** 「全部」页签或没有模板页签时，`UiwCraftingView` 给蓝图列表的排序条件是空的，列表上配了排序栏也不排。

@@ -225,13 +225,13 @@ eq.ResetAll();                        // 清空（如开始新游戏）
 | `UiwEquipmentSlot` | 装备槽：继承 `UiwInventoryItemSlotBase`；显示已装备道具；左键 / 右键事件；拖拽源（拖出交换）+ 放置目标（装备 / 交换）+ 绿/红有效性叠加 |
 | `UiwEquipmentBonusPanel` / `UiwEquipmentBonusEntry` | 属性加成面板：按分组标签分组显示总属性加成；无任何加成时显示一条空状态提示（`emptyText`，`TextValue`：纯文本 fallback + 可选本地化引用） |
 | `UiwEquipmentSelectPanel` | 装备选择面板：顶部槽位组切换栏（左右 + N/M）+ 中间当前槽位列表 + 底部可装备道具列表 + 退出（按钮 / 空白处右键）|
-| `UiwEquipmentCandidateList` | 可装备道具列表（**虚拟滚动网格**，继承 `UiwVirtualGridList`）：跨装备组「装备仓库」按当前槽位列表限制筛选候选道具（每格记录其来源仓库）；**右键快速装备 / 左键拖拽到装备槽装备**。候选格子复用仓库格子 `UiwInventoryItemCell` + `GridCellDragHandler`（与背包格子同源；不接整理拖拽，故 handler 驱动装备拖拽）。预制体需 ScrollRect + Viewport + Content（Content 不挂 GridLayoutGroup） |
+| `UiwEquipmentCandidateList` | 可装备道具列表（**虚拟滚动网格**，继承 `UiwVirtualGridList`）：跨装备组「装备仓库」按当前槽位列表限制筛选候选道具（每格记录其来源仓库与槽位）；**右键弹道具操作菜单（「装备」即快速装备）/ 左键拖拽到装备槽装备**。候选格子复用仓库格子 `UiwInventoryItemCell` + `GridCellDragHandler`（与背包格子同源；不接整理拖拽，故 handler 驱动装备拖拽）。预制体需 ScrollRect + Viewport + Content（Content 不挂 GridLayoutGroup） |
 | `GridCellDragHandler` | 道具格子拖拽中转组件（挂在 `UiwInventoryItemCell` 或其子物体上，位于 `Runtime/UI/ItemList/`）：**已接入网格列表**（背包）时转发给 `UiwInventoryItemGridList`，结束拖拽时按落点决定（装备槽→装备，道具格子→换位）；**未接入网格列表**（候选列表）时驱动「拖到装备槽装备」（经 `UiwEquipmentDragContext`，带幽灵 + 绿/红有效性）。右键快速装备不由本组件处理——由 `UiwInventoryItemCell` 广播「道具右键」、`UiwEquipmentView` 订阅统一处理，使格子在任何容器中交互一致 |
 | `UiwEquipmentDragContext` | 装备拖拽全局上下文（载荷 + 跟随光标的幽灵 + 来源图标复位） |
 
 ## 交互
 
-- **选择面板装备**：左键装备槽 → 打开选择面板 → 切换槽位组 → 底部候选道具**右键快速装备**（`UiwEquipmentView` 订阅「道具右键」事件，装入优先级：**① 选择面板当前选中的装备槽**（占用则替换）→ ② 第一个可装入的空槽 → ③ 第一个满足限制的已占用槽（Index0 起，卸下原道具放回来源仓库））或**左键拖拽到装备槽**装备；左键单击候选道具不触发装备。候选道具与背包道具**交互一致**（右键快速装备 / 左键拖拽到装备槽装备）。
+- **选择面板装备**：左键装备槽 → 打开选择面板 → 切换槽位组 → 底部候选道具**右键菜单选「装备」快速装备**（`UiwEquipmentView` 订阅「道具右键」事件，装入优先级：**① 选择面板当前选中的装备槽**（占用则替换）→ ② 第一个可装入的空槽 → ③ 第一个满足限制的已占用槽（Index0 起，卸下原道具放回来源仓库））或**左键拖拽到装备槽**装备；左键单击候选道具不触发装备。候选道具与背包道具**交互一致**（右键快速装备 / 左键拖拽到装备槽装备）。
 - **卸下**：右键装备槽 → 卸下。放入装备组「装备仓库」列表中 Index0 起第一个放得下的仓库；都放不下则不卸下（不丢弃道具）。
 - **装备槽之间交换**：拖拽一个装备槽到另一个装备槽（同组），双方各自满足目标限制时交换。
 - **装备槽拖到背包格子**（需该背包 `dragSort = true`）：拖拽装备槽到背包某格——落到**空格** → 卸下并精确放入该格；落到**有道具的格** → 若该道具可装入源装备槽则**交换位置**（该格道具装入装备槽、原装备道具落回该格），不可装入则取消、不改动。

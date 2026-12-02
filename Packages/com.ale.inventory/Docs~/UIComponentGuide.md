@@ -661,7 +661,7 @@ public class InventoryUIController : MonoBehaviour
 | `UiwEquipmentSlot` | 装备槽（继承 `UiwInventoryItemSlotBase`）：显示已装备道具；左 / 右键事件；拖拽源（拖出交换）+ 放置目标（装备 / 交换）+ 绿/红有效性叠加（`selectedIndicator` / `validityOverlay` 可选） |
 | `UiwEquipmentBonusPanel` / `UiwEquipmentBonusEntry` | 属性加成面板：按分组标签分组显示总属性加成 |
 | `UiwEquipmentSelectPanel` | 装备选择面板：切换栏（左右 + 名称 + N/M）+ 当前槽位列表 + 可装备道具列表 + 退出（按钮 / 空白处右键） |
-| `UiwEquipmentCandidateList` | 可装备道具列表（虚拟滚动网格，继承 `UiwVirtualGridList`）：跨装备组「装备仓库」按当前槽位列表限制筛选（每格记录来源仓库）；**右键快速装备 / 左键拖拽到装备槽装备**。候选格子复用 `UiwInventoryItemCell` + `GridCellDragHandler`（不接整理拖拽，故 handler 驱动装备拖拽） |
+| `UiwEquipmentCandidateList` | 可装备道具列表（虚拟滚动网格，继承 `UiwVirtualGridList`）：跨装备组「装备仓库」按当前槽位列表限制筛选（每格记录来源仓库与槽位）；**右键弹道具操作菜单（「装备」即快速装备）/ 左键拖拽到装备槽装备**。候选格子复用 `UiwInventoryItemCell` + `GridCellDragHandler`（不接整理拖拽，故 handler 驱动装备拖拽） |
 | `GridCellDragHandler` | 道具格子拖拽中转组件（挂在 `UiwInventoryItemCell` 或其子物体上）：**已接入网格列表**（背包）时转发给 `UiwInventoryItemGridList`，结束拖拽时按落点决定（装备槽→装备，道具格子→换位）；**未接入网格列表**（候选列表）时驱动「拖到装备槽装备」（经 `UiwEquipmentDragContext`）。右键快速装备不由本组件处理（`UiwInventoryItemCell` 广播 → `UiwEquipmentView` 订阅）|
 | `UiwEquipmentDragContext` | 装备拖拽全局上下文（载荷 + 跟随光标幽灵 + 来源图标复位）；非 MonoBehaviour 静态类 |
 | `UiwInventoryItemEvents` | 通用静态事件总线：背包 / 明细道具格子右键广播 (仓库ID, 道具ID)，装备界面打开时由 `UiwEquipmentView` 订阅自动装备（与装备概念解耦，兼容网格格子与顺序 / 明细行） |

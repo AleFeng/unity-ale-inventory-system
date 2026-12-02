@@ -661,7 +661,7 @@ public class InventoryUIController : MonoBehaviour
 | `UiwEquipmentSlot` | 装備スロット（`UiwInventoryItemSlotBase` を継承）：装備中アイテムを表示。左 / 右クリックイベント。ドラッグソース（ドラッグアウトで交換）+ ドロップ対象（装備 / 交換）+ 緑/赤の有効性オーバーレイ（`selectedIndicator` / `validityOverlay` 任意） |
 | `UiwEquipmentBonusPanel` / `UiwEquipmentBonusEntry` | 属性ボーナスパネル：グループタグごとに合計属性ボーナスを表示 |
 | `UiwEquipmentSelectPanel` | 装備選択パネル：切り替えバー（左右 + 名称 + N/M）+ 現在のスロットリスト + 装備可能アイテムリスト + 退出（ボタン / 空白部の右クリック） |
-| `UiwEquipmentCandidateList` | 装備可能アイテムリスト（仮想スクロールグリッド、`UiwVirtualGridList` を継承）：装備グループの「装備倉庫」をまたいで現在のスロットリストの制限でフィルタ（各セルがソース倉庫を記録）。**右クリックでクイック装備 / 左ドラッグで装備スロットへ装備**。候補セルは `UiwInventoryItemCell` + `GridCellDragHandler` を再利用（整理ドラッグは受けないので handler が装備ドラッグを駆動） |
+| `UiwEquipmentCandidateList` | 装備可能アイテムリスト（仮想スクロールグリッド、`UiwVirtualGridList` を継承）：装備グループの「装備倉庫」をまたいで現在のスロットリストの制限でフィルタ（各セルがソース倉庫とスロットを記録）。**右クリックで操作メニュー（「装備」でクイック装備）/ 左ドラッグで装備スロットへ装備**。候補セルは `UiwInventoryItemCell` + `GridCellDragHandler` を再利用（整理ドラッグは受けないので handler が装備ドラッグを駆動） |
 | `GridCellDragHandler` | アイテムセルのドラッグ中継コンポーネント（`UiwInventoryItemCell` またはその子に付与）：**グリッドリストに接続済み**（バックパック）のときは `UiwInventoryItemGridList` へ転送、ドラッグ終了時に落下点で判定（装備スロット→装備、アイテムセル→入れ替え）。**グリッドリストに未接続**（候補リスト）のときは「装備スロットへドラッグして装備」を駆動（`UiwEquipmentDragContext` 経由）。右クリッククイック装備は本コンポーネントでは処理しない（`UiwInventoryItemCell` がブロードキャスト → `UiwEquipmentView` が購読） |
 | `UiwEquipmentDragContext` | 装備ドラッグのグローバルコンテキスト（ペイロード + カーソル追従のゴースト + ソースアイコンの復帰）。非 MonoBehaviour の静的クラス |
 | `UiwInventoryItemEvents` | 汎用の静的イベントバス：バックパック / 明細アイテムセルが (倉庫ID, アイテムID) の右クリックをブロードキャストし、装備画面が開いているとき `UiwEquipmentView` が購読して自動装備（装備概念と分離、グリッドセルと順序 / 明細行の両方に対応） |

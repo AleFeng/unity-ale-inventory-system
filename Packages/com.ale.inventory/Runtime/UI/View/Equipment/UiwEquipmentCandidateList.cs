@@ -1,5 +1,6 @@
 using Ale.Toolkit.Runtime;
 using Ale.Toolkit.Runtime.UI;
+using System;
 using System.Collections.Generic;
 
 namespace Ale.Inventory.Runtime.UI
@@ -19,12 +20,18 @@ namespace Ale.Inventory.Runtime.UI
         /// 该候选道具的跨全部装备仓库的合计持有量。用于「拖到装备槽装备」时，指定取出多少数量。
         /// </summary>
         public int    count;
+        /// <summary>
+        /// 来源仓库里第一个持有该道具的槽位（1.27.1）。格子绑上它，右键菜单才有可操作的目标（查看 / 丢弃 / 装备）；
+        /// 丢弃的上限取这个槽位的实时数量。
+        /// </summary>
+        public string slotId;
 
-        public EquipmentCandidateEntry(string sourceInv, string itemId, int count)
+        public EquipmentCandidateEntry(string sourceInv, string itemId, int count, string slotId = null)
         {
             this.sourceInv = sourceInv;
             this.itemId    = itemId;
             this.count     = count;
+            this.slotId    = slotId;
         }
     }
 
@@ -37,7 +44,7 @@ namespace Ale.Inventory.Runtime.UI
     ///
     /// <para>候选格子复用仓库格子 <see cref="UiwInventoryItemCell"/>（显示）+ <see cref="GridCellDragHandler"/>
     /// （未接入网格整理列表——本类不设 <c>ItemGridList</c>——故驱动「拖到装备槽装备」），与背包格子共用同一套交互：
-    /// <b>右键</b>由 <see cref="UiwInventoryItemCell"/> 广播、<see cref="UiwEquipmentView"/> 订阅统一快速装备；
+    /// <b>右键</b>弹道具操作菜单（查看 / 使用 / 丢弃，<see cref="UiwEquipmentView"/> 追加「装备」，目标是候选的来源槽位）；
     /// <b>左键拖拽</b>到 <see cref="UiwEquipmentSlot"/> 装备。</para>
     /// </summary>
     public class UiwEquipmentCandidateList : UiwVirtualGridList<EquipmentCandidateEntry, UiwInventoryItemCell>
@@ -66,9 +73,10 @@ namespace Ale.Inventory.Runtime.UI
 
         // ── 格子绑定 ──────────────────────────────────────────────────────────────
 
-        // 复用仓库格子的 SetSlot：来源仓库 → InventoryId，道具 → ItemId（slotId 对候选显示无意义，置空）。
+        // 复用仓库格子的 SetSlot：来源仓库 → InventoryId，来源槽位 → 槽位 ID，道具 → ItemId，数量显示合计持有量。
+        // 槽位 ID 不能空：右键菜单要求真实槽位（ItemContextTarget.IsValid），空了右键什么都不弹。
         protected override void BindCell(UiwInventoryItemCell cell, EquipmentCandidateEntry entry)
-            => cell.SetSlot(entry.sourceInv, new RuntimeItemSlot(null, entry.itemId, entry.count));
+            => cell.SetSlot(entry.sourceInv, new RuntimeItemSlot(entry.slotId, entry.itemId, entry.count));
 
         protected override void ClearCell(UiwInventoryItemCell cell) => cell.ClearAndHide();
 
@@ -76,37 +84,44 @@ namespace Ale.Inventory.Runtime.UI
 
         private List<EquipmentCandidateEntry> BuildCandidates()
         {
-            var result = new List<EquipmentCandidateEntry>();
             var invMgr = InventoryRuntimeManager.Instance;
             var eqMgr  = EquipmentRuntimeManager.Instance;
             if (!invMgr || eqMgr == null || _slotListDef == null || _sourceInventoryIds == null)
-                return result;
+                return new List<EquipmentCandidateEntry>();
 
-            // 跨全部「装备仓库」汇总各道具持有量（保持首次出现顺序，并记录首个持有该道具的来源仓库）。
+            return CollectCandidates(_sourceInventoryIds, invMgr.GetSlots, id => eqMgr.ItemMatchesSlotList(_slotListDef, id));
+        }
+
+        /// <summary>
+        /// 跨全部「装备仓库」汇总各道具持有量（保持首次出现顺序），记录首个持有该道具的来源仓库与槽位，
+        /// 只保留 <paramref name="accepts"/> 放行的道具（当前槽位列表的道具限制）。
+        /// </summary>
+        protected static List<EquipmentCandidateEntry> CollectCandidates(IReadOnlyList<string> sourceInventoryIds,
+            Func<string, IEnumerable<RuntimeItemSlot>> slotsOf, Func<string, bool> accepts)
+        {
             var counts = new Dictionary<string, int>();
-            var source = new Dictionary<string, string>();
+            var first  = new Dictionary<string, (string invId, string slotId)>();
             var order  = new List<string>();
-            foreach (var invId in _sourceInventoryIds)
+            foreach (var invId in sourceInventoryIds)
             {
                 if (string.IsNullOrEmpty(invId)) continue;
-                foreach (var slot in invMgr.GetSlots(invId))
+                foreach (var slot in slotsOf(invId))
                 {
                     if (string.IsNullOrEmpty(slot.itemId)) continue;
                     if (!counts.ContainsKey(slot.itemId))
                     {
                         counts[slot.itemId] = 0;
-                        source[slot.itemId] = invId;   // 首个持有该道具的仓库作为装备取出来源
+                        first[slot.itemId]  = (invId, slot.slotId);   // 首个持有该道具的仓库与槽位作为取出来源
                         order.Add(slot.itemId);
                     }
                     counts[slot.itemId] += slot.count;
                 }
             }
 
-            // 仅保留满足当前槽位列表道具限制的道具。
+            var result = new List<EquipmentCandidateEntry>();
             foreach (var id in order)
-                if (eqMgr.ItemMatchesSlotList(_slotListDef, id))
-                    result.Add(new EquipmentCandidateEntry(source[id], id, counts[id]));
-
+                if (accepts(id))
+                    result.Add(new EquipmentCandidateEntry(first[id].invId, id, counts[id], first[id].slotId));
             return result;
         }
     }
