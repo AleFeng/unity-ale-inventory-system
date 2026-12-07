@@ -21,6 +21,9 @@ namespace Ale.Inventory.Runtime
     /// </summary>
     public class CraftingRuntimeManager : ToolkitSingleton<CraftingRuntimeManager>
     {
+        /// <summary>成功制作一次后触发（材料已扣、产出已放）。参数为这次的蓝图。供宿主做统计（如制作件数）。</summary>
+        public event System.Action<CraftingBlueprint> OnCrafted;
+
         protected override void Init()
         {
             // 蓝图目录来自已注册数据库；无需预初始化。
@@ -122,6 +125,7 @@ namespace Ale.Inventory.Runtime
                     AddAcross(bp, output.itemId, Mathf.Max(1, output.count));
                 }
 
+            OnCrafted?.Invoke(bp);
             return true;
         }
 

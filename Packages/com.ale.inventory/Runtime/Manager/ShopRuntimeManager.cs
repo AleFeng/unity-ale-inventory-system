@@ -31,6 +31,12 @@ namespace Ale.Inventory.Runtime
         /// <summary>商店交易进度发生变化时触发。参数为 shopId。供 UI 刷新。</summary>
         public event Action<string> OnShopChanged;
 
+        /// <summary>
+        /// 成交一笔（购买或回收，至少成交一次）后触发，在 <see cref="OnShopChanged"/> 之后。参数：商店、商品（按道具回收时是临时商品）、成交结果。
+        /// 供宿主做统计（如购物次数、回收件数）；成交件数 = 商品的每次数量 × <see cref="ShopTradeResult.AppliedTimes"/>。
+        /// </summary>
+        public event Action<Shop, ShopCommodity, ShopTradeResult> OnTraded;
+
         protected override void Init()
         {
             // 商品目录来自已注册数据库（由 InventoryRuntimeManager / InventoryDataManager 提供），
@@ -220,14 +226,16 @@ namespace Ale.Inventory.Runtime
             AddAcross(shop, commodity.itemId, per * times);
             CommitTradeCount(shop, group, gi, commodity, ci, times);
 
-            OnShopChanged?.Invoke(shop.id);
-            return new ShopTradeResult
+            var result = new ShopTradeResult
             {
                 Success       = true,
                 AppliedTimes  = times,
                 Reason        = ShopTradeFailReason.None,
                 CurrencyDelta = delta,
             };
+            OnShopChanged?.Invoke(shop.id);
+            OnTraded?.Invoke(shop, commodity, result);
+            return result;
         }
 
         #endregion
@@ -295,14 +303,16 @@ namespace Ale.Inventory.Runtime
             }
             CommitTradeCount(shop, group, gi, commodity, ci, times);
 
-            OnShopChanged?.Invoke(shop.id);
-            return new ShopTradeResult
+            var result = new ShopTradeResult
             {
                 Success       = true,
                 AppliedTimes  = times,
                 Reason        = ShopTradeFailReason.None,
                 CurrencyDelta = delta,
             };
+            OnShopChanged?.Invoke(shop.id);
+            OnTraded?.Invoke(shop, commodity, result);
+            return result;
         }
 
         #endregion

@@ -6,6 +6,15 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.28.0] - 2026-12-07
+
+**制作与商店成交的通知事件。** 宿主要统计「做出了什么」「在哪家店买卖了几件」时，原先只有 `OnInventoryChanged` / `OnShopChanged`，看不出是哪一笔。
+
+### 新增
+
+- `CraftingRuntimeManager.OnCrafted(CraftingBlueprint)`：`CraftOnce` 成功一次后触发（材料已扣、产出已放）。
+- `ShopRuntimeManager.OnTraded(Shop, ShopCommodity, ShopTradeResult)`：购买或回收成交（至少一次）后触发，在 `OnShopChanged` 之后；按道具回收（`RecycleItem`）时商品是临时构造的那条。成交件数 = 商品的每次数量 × `AppliedTimes`。
+
 ## [1.27.1] - 2026-12-02
 
 **装备候选列表右键不弹菜单。** 候选格把几个装备仓库里的同款合成一格，绑定时槽位 ID 是空的；右键菜单要求真实槽位（`ItemContextTarget.IsValid`），于是右键什么都不弹，1.14.0 起候选格就没有右键操作。
