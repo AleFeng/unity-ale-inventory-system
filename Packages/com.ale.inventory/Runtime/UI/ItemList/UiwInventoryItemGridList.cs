@@ -114,7 +114,7 @@ namespace Ale.Inventory.Runtime.UI
                 cell.SetEmpty();                 // 窗口内空槽 → 可见空态（作为拖拽落点）
             else
                 cell.SetSlot(_inventoryId, slot);
-            // [B7] 原 cell.SetIconAlpha(1f) 复用重置已移除：图标 alpha 现由 ApplyIcon 独占（首次显示 0→淡入 / 就地 1），
+            // [B7] 原 cell.SetIconAlpha(1f) 复用重置已移除：图标 alpha 现由 ApplyIcon 独占（每次加载 0→淡入），
             // 强制置 1 会盖掉图标淡入；拖拽半透明的还原仍由 OnCellEndDrag 负责。
         }
         

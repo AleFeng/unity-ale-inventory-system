@@ -6,6 +6,15 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.29.0] - 2026-12-09
+
+**道具图标与品质背景框每次加载都淡入。** 原先只有道具格 / 明细行在首次显示时淡入，就地刷新与装备槽、制作格、商店详情等直接换图；Addressable 异步加载时旧图或空白会先露出来。
+
+### 变更
+
+- `UiwInventoryItemBase.ApplyIcon` / `ApplyQualityBackground` 去掉 `animate` 参数：每次（重新）加载都先把图片 alpha 置 0，Sprite 就位后再淡入，所有继承它的道具显示组件（道具格、明细行、装备槽、制作蓝图格 / 材料格、商店详情、简易道具）一致。子类若传过 `animate:`，删掉该实参即可。
+- `imageFadeDuration` 默认值 0.15 → 0.2 秒（已存进预制体的值不变，需要时在 Inspector 改）。
+
 ## [1.28.0] - 2026-12-07
 
 **制作与商店成交的通知事件。** 宿主要统计「做出了什么」「在哪家店买卖了几件」时，原先只有 `OnInventoryChanged` / `OnShopChanged`，看不出是哪一笔。

@@ -24,15 +24,12 @@ namespace Ale.Inventory.Runtime.UI
         {
             if (slot == null) { ClearAndHide(); return; }
 
-            // 池化实例首次显示（滚入，GO 尚未激活）→ 播放淡入；就地刷新（已激活）→ 不淡，直接换。
-            bool firstShow = !gameObject.activeSelf;
-
             SetBoundSlot(inventoryId, slot);   // 记录来源仓库 / 槽位 / 道具 ID / 数量 + 悬停弹窗目标（基类共用）
 
             var item = InventoryDataManager.Instance.GetItem(slot.itemId);
 
-            ApplyQualityBackground(item, animate: firstShow);
-            ApplyIcon(item, animate: firstShow);
+            ApplyQualityBackground(item);
+            ApplyIcon(item);
 
             // 名称
             ApplyName(item, slot.itemId);
@@ -42,7 +39,7 @@ namespace Ale.Inventory.Runtime.UI
 
             gameObject.SetActive(true);
             // 根 CanvasGroup 淡入由列表引擎在生成后统一调 PlayShowFade 驱动（见 UiwListFadeCell / UiwVirtualListBase）；
-            // 本处仅按 firstShow 决定图标 / 背景框的加载门控淡入（上面 ApplyIcon/ApplyQualityBackground(animate)）。
+            // 图标 / 背景框的加载门控淡入由上面 ApplyIcon / ApplyQualityBackground 每次加载时驱动。
 
             bool isFull = item != null && item.stackLimit > 0 && slot.count >= item.stackLimit;
             SetStackFull(isFull, animate: true);

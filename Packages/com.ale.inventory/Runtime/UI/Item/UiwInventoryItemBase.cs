@@ -70,24 +70,16 @@ namespace Ale.Inventory.Runtime.UI
         /// <summary>
         /// 从 item 属性中读取图标 Sprite 并写入 iconImage：经 <see cref="InventoryAssets"/> 门面
         /// （直接模式同步赋值；Addressable 模式异步加载完成后赋值）。item 为 null / 无图标时清空。
-        /// <para><paramref name="animate"/>=true：先杀旧淡入、把图标 alpha 置 0，待 Sprite 就位（可能异步）后淡入；
-        /// false：即时置 alpha 1、不淡入（就地刷新 / 非首次显示）。</para>
+        /// <para>每次（重新）加载都先杀旧淡入、把图标 alpha 置 0，待 Sprite 就位（可能异步）后经
+        /// <see cref="imageFadeDuration"/> 淡入。</para>
         /// </summary>
-        protected void ApplyIcon(Item item, bool animate = false)
+        protected void ApplyIcon(Item item)
         {
             var entry = item != null && !string.IsNullOrEmpty(iconAttrId) ? item.GetEntry(iconAttrId) : null;
-            _iconFade.Kill(false);   // [B5] 先杀旧句柄（两条路径都要）
-            if (animate)
-            {
-                SetImageAlpha(iconImage, 0f);   // [B5] 置 0 须在 Bind 之前（直接模式 onApplied 同步触发）
-                _onIconApplied ??= OnIconApplied;
-                _iconSlot.Bind(iconImage, entry?.value, onApplied: _onIconApplied);
-            }
-            else
-            {
-                SetImageAlpha(iconImage, 1f);
-                _iconSlot.Bind(iconImage, entry?.value);
-            }
+            _iconFade.Kill(false);          // [B5] 先杀旧句柄
+            SetImageAlpha(iconImage, 0f);   // [B5] 置 0 须在 Bind 之前（直接模式 onApplied 同步触发）
+            _onIconApplied ??= OnIconApplied;
+            _iconSlot.Bind(iconImage, entry?.value, onApplied: _onIconApplied);
         }
 
         /// <summary>清空图标显示（并释放异步句柄、作废未完成的加载回调、打断淡入）。</summary>
@@ -102,8 +94,9 @@ namespace Ale.Inventory.Runtime.UI
         /// 未配置 qualityBackground 时静默跳过（即不显示品质背景）。
         /// <para>背景框常驻显示（enabled 恒为 true），未解析出 Sprite 时只是没有贴图 ——
         /// 故绑定时不让 <see cref="SpriteSlot"/> 代管 enabled。</para>
+        /// <para>与图标相同：每次（重新）加载都先隐藏（alpha 0），待 Sprite 就位后淡入。</para>
         /// </summary>
-        protected void ApplyQualityBackground(Item item, bool animate = false)
+        protected void ApplyQualityBackground(Item item)
         {
             if (!qualityBackground) return;
             qualityBackground.enabled = true;
@@ -121,17 +114,9 @@ namespace Ale.Inventory.Runtime.UI
             }
 
             _qualityBgFade.Kill(false);   // [B5] 先杀旧句柄
-            if (animate)
-            {
-                SetImageAlpha(qualityBackground, 0f);
-                _onQualityBgApplied ??= OnQualityBgApplied;
-                _qualityBgSlot.Bind(qualityBackground, bgValue, toggleEnabled: false, onApplied: _onQualityBgApplied);
-            }
-            else
-            {
-                SetImageAlpha(qualityBackground, 1f);
-                _qualityBgSlot.Bind(qualityBackground, bgValue, toggleEnabled: false);
-            }
+            SetImageAlpha(qualityBackground, 0f);
+            _onQualityBgApplied ??= OnQualityBgApplied;
+            _qualityBgSlot.Bind(qualityBackground, bgValue, toggleEnabled: false, onApplied: _onQualityBgApplied);
         }
 
         /// <summary>清空名称与品质背景显示（供空态 / 对象池回收复用）。</summary>
@@ -147,8 +132,8 @@ namespace Ale.Inventory.Runtime.UI
         #region 图片淡入（Tween）
 
         [Header("图片淡入（Tween）")]
-        [Tooltip("图标 / 背景框 图片就位（可能异步加载完成）后的淡入时长（秒）。")]
-        public float imageFadeDuration = 0.15f;
+        [Tooltip("图标 / 背景框 每次（重新）加载时先隐藏，图片就位（可能异步加载完成）后的淡入时长（秒）。")]
+        public float imageFadeDuration = 0.2f;
 
         // 根淡入淡出（整格）已上提到 Toolkit 基类 UiwListFadeCell（rootFadeIn/OutDuration、PlayShowFade、
         // FadeOutAndHide、CancelRootFade、ResetRootVisible），由列表引擎默认 hook 驱动；本处仅保留
