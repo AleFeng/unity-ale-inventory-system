@@ -6,6 +6,14 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.29.1] - 2026-12-09
+
+**道具图标与品质背景框只在换图时淡入。** 1.29.0 起每次绑定都先隐藏再淡入，同一道具只改数量、装备后槽位整列刷新时，图标也会闪一下。
+
+### 变更
+
+- `UiwInventoryItemBase.ApplyIcon` / `ApplyQualityBackground` 按图片来源判断：来源变了才先隐藏、加载完淡入；与当前相同（同一道具只改数量、换成共用同一张图标或同品质的道具）时不重载、不淡入，在途的加载 / 淡入照常完成。来源按 Addressable 地址比，无地址时按直接引用比；`ClearIcon` / `ClearNameAndQuality` 之后的下一次绑定必定加载。
+
 ## [1.29.0] - 2026-12-09
 
 **道具图标与品质背景框每次加载都淡入。** 原先只有道具格 / 明细行在首次显示时淡入，就地刷新与装备槽、制作格、商店详情等直接换图；Addressable 异步加载时旧图或空白会先露出来。

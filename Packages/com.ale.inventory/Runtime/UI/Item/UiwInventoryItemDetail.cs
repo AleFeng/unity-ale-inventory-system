@@ -129,7 +129,7 @@ namespace Ale.Inventory.Runtime.UI
 
             gameObject.SetActive(true);
             // 根 CanvasGroup 淡入由列表引擎在生成后统一调 PlayShowFade 驱动（见 UiwListFadeCell / UiwVirtualListBase）；
-            // 图标 / 背景框的加载门控淡入由上面 ApplyIcon / ApplyQualityBackground 每次加载时驱动。
+            // 图标 / 背景框的加载门控淡入由上面 ApplyIcon / ApplyQualityBackground 在换图时驱动。
 
             bool isFull = item != null && item.stackLimit > 0 && slot.count >= item.stackLimit;
             SetStackFull(isFull, animate: true);

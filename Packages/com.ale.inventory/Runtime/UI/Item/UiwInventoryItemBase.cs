@@ -67,24 +67,43 @@ namespace Ale.Inventory.Runtime.UI
         private readonly SpriteSlot _iconSlot      = new SpriteSlot();
         private readonly SpriteSlot _qualityBgSlot = new SpriteSlot();
 
+        // 当前绑定的图片来源（Addressable 地址，无地址时为直接引用；null = 无图）。来源没变就不重载、不淡入，
+        // 只在换图时淡入；Unbound = 尚未绑定 / 已清空，下次绑定必定加载。
+        private static readonly object Unbound = new object();
+        private object _iconSrc      = Unbound;
+        private object _qualityBgSrc = Unbound;
+
+        // 图片来源标识：不同道具共用同一张图时标识相同（按图比，不按属性值实例比）。
+        private static object SpriteSourceKey(AttributeValue value)
+        {
+            if (value == null) return null;
+            string address = value.GetObjAddress(0);
+            return string.IsNullOrEmpty(address) ? value.GetObject(0) : address;
+        }
+
         /// <summary>
         /// 从 item 属性中读取图标 Sprite 并写入 iconImage：经 <see cref="InventoryAssets"/> 门面
         /// （直接模式同步赋值；Addressable 模式异步加载完成后赋值）。item 为 null / 无图标时清空。
-        /// <para>每次（重新）加载都先杀旧淡入、把图标 alpha 置 0，待 Sprite 就位（可能异步）后经
-        /// <see cref="imageFadeDuration"/> 淡入。</para>
+        /// <para>换图时先杀旧淡入、把图标 alpha 置 0，待 Sprite 就位（可能异步）后经 <see cref="imageFadeDuration"/> 淡入；
+        /// 图片来源与当前相同（如同一道具只改数量）时什么都不做，在途的加载 / 淡入照常完成。</para>
         /// </summary>
         protected void ApplyIcon(Item item)
         {
-            var entry = item != null && !string.IsNullOrEmpty(iconAttrId) ? item.GetEntry(iconAttrId) : null;
+            var value = item != null && !string.IsNullOrEmpty(iconAttrId) ? item.GetEntry(iconAttrId)?.value : null;
+            object src = SpriteSourceKey(value);
+            if (Equals(src, _iconSrc)) return;
+            _iconSrc = src;
+
             _iconFade.Kill(false);          // [B5] 先杀旧句柄
             SetImageAlpha(iconImage, 0f);   // [B5] 置 0 须在 Bind 之前（直接模式 onApplied 同步触发）
             _onIconApplied ??= OnIconApplied;
-            _iconSlot.Bind(iconImage, entry?.value, onApplied: _onIconApplied);
+            _iconSlot.Bind(iconImage, value, onApplied: _onIconApplied);
         }
 
         /// <summary>清空图标显示（并释放异步句柄、作废未完成的加载回调、打断淡入）。</summary>
         protected void ClearIcon()
         {
+            _iconSrc = Unbound;
             _iconFade.Kill(false);
             _iconSlot.Clear(iconImage);
         }
@@ -94,7 +113,7 @@ namespace Ale.Inventory.Runtime.UI
         /// 未配置 qualityBackground 时静默跳过（即不显示品质背景）。
         /// <para>背景框常驻显示（enabled 恒为 true），未解析出 Sprite 时只是没有贴图 ——
         /// 故绑定时不让 <see cref="SpriteSlot"/> 代管 enabled。</para>
-        /// <para>与图标相同：每次（重新）加载都先隐藏（alpha 0），待 Sprite 就位后淡入。</para>
+        /// <para>与图标相同：只在换图时先隐藏（alpha 0）、待 Sprite 就位后淡入；背景图没变（如换成同品质的道具）时不动。</para>
         /// </summary>
         protected void ApplyQualityBackground(Item item)
         {
@@ -113,6 +132,10 @@ namespace Ale.Inventory.Runtime.UI
                 }
             }
 
+            object src = SpriteSourceKey(bgValue);
+            if (Equals(src, _qualityBgSrc)) return;
+            _qualityBgSrc = src;
+
             _qualityBgFade.Kill(false);   // [B5] 先杀旧句柄
             SetImageAlpha(qualityBackground, 0f);
             _onQualityBgApplied ??= OnQualityBgApplied;
@@ -123,6 +146,7 @@ namespace Ale.Inventory.Runtime.UI
         protected void ClearNameAndQuality()
         {
             if (nameText) nameText.text = string.Empty;
+            _qualityBgSrc = Unbound;
             _qualityBgFade.Kill(false);
             _qualityBgSlot.Clear(qualityBackground);
         }
@@ -132,7 +156,7 @@ namespace Ale.Inventory.Runtime.UI
         #region 图片淡入（Tween）
 
         [Header("图片淡入（Tween）")]
-        [Tooltip("图标 / 背景框 每次（重新）加载时先隐藏，图片就位（可能异步加载完成）后的淡入时长（秒）。")]
+        [Tooltip("图标 / 背景框 换图时先隐藏，图片就位（可能异步加载完成）后的淡入时长（秒）。")]
         public float imageFadeDuration = 0.2f;
 
         // 根淡入淡出（整格）已上提到 Toolkit 基类 UiwListFadeCell（rootFadeIn/OutDuration、PlayShowFade、
