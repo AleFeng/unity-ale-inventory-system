@@ -6,6 +6,14 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.29.2] - 2026-12-09
+
+**商店存档只写已成交的进度。** 查询剩余次数时每件商品都会建一条交易进度，原先全部写进存档：宿主逛过几家几百件商品的店后，存档里全是「0 次」的条目（实测 6 家店 1320 条、约 190 KB）。
+
+### 变更
+
+- `ShopRuntimeManager.GetSaveData` 只写 `tradedCount > 0` 的进度，一条都不剩的商店不写。读档后缺的条目按需新建，同样从 0 次起、首次查询时按刷新计划初始化，限购与刷新行为不变；旧存档照常读，下次存档时去掉其中的 0 次条目。
+
 ## [1.29.1] - 2026-12-09
 
 **道具图标与品质背景框只在换图时淡入。** 1.29.0 起每次绑定都先隐藏再淡入，同一道具只改数量、装备后槽位整列刷新时，图标也会闪一下。

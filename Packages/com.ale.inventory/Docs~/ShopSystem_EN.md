@@ -193,6 +193,11 @@ ShopRuntimeManager.Instance.ResetAll();
 > and none of the three methods fires a change event (the caller refreshes the UI after a bulk swap). All four
 > saveable managers share these semantics — see [Architecture](Architecture_EN.md#subsystem-runtime-managers).
 
+> **Only traded progress is saved (1.29.2)**: querying remaining trades creates a progress entry for every commodity;
+> `GetSaveData` writes only entries whose traded count is above 0, and skips shops left with none. Missing entries are
+> recreated on demand after loading, starting at 0 and initialised by the refresh schedule on first query, so limits
+> and refreshes behave as before.
+
 > **Progress is keyed by stable `guid` (1.5.0)**: each trade-progress entry is recorded under
 > "commodity-group `guid` + commodity `guid`". Both are assigned at creation and never change, so
 > **renaming a group, or drag-reordering commodities or groups, no longer misaligns existing saves**.

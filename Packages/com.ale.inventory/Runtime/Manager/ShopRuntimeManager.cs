@@ -446,11 +446,20 @@ namespace Ale.Inventory.Runtime
         #region 存档
 
         /// <inheritdoc cref="ISaveableRuntime{TState}.GetSaveData"/>
+        /// <remarks>
+        /// 只写已交易次数大于 0 的进度，一条都不剩的商店不写：查询剩余次数时每件商品都会建一条进度，
+        /// 逛过几家大店后存档里全是「0 次」。不写它们不改行为 —— 读档后按需新建的条目同样是 0 次，首次查询时按刷新计划初始化（1.29.2）。
+        /// </remarks>
         public List<ShopRuntimeState> GetSaveData()
         {
             var result = new List<ShopRuntimeState>(_shopStates.Count);
             foreach (var kvp in _shopStates)
-                result.Add(kvp.Value.Clone());
+            {
+                var state = new ShopRuntimeState(kvp.Value.shopId);
+                foreach (var p in kvp.Value.progresses)
+                    if (p.tradedCount > 0) state.progresses.Add(p.Clone());
+                if (state.progresses.Count > 0) result.Add(state);
+            }
             return result;
         }
 
