@@ -137,7 +137,7 @@ A refresh schedule (`ShopRefreshSchedule`) describes on what cycle, by which clo
 | Day of week | For weekly refresh (0 = Sunday … 6 = Saturday) |
 | Day of month | For monthly refresh (1-31; if it exceeds the month's days, the last day is used) |
 
-When "None", `tradeLimit` is a lifetime limit.
+When "None", `tradeLimit` is a lifetime limit. `IsLifetimeLimit(shop, commodity)` (1.30.0) tells whether a commodity has a lifetime limit (a trade limit, with "None" as its effective refresh schedule); the shop row `UiwShopItemDetail` then uses `sellLifetimeRemainingFormat` (default "限购 {0}/{1}") and, once bought out, shows `sellLifetimeSoldOutText` (default "已售罄"; set it to "Owned" or similar).
 
 # Runtime API
 
@@ -149,6 +149,7 @@ var sm = ShopRuntimeManager.Instance;
 // Queries
 int owned   = sm.GetOwnedCount(shop, itemId);          // holdings in the trade warehouses (also used to check currency)
 int left    = sm.GetRemainingTrades(shop, commodity);  // remaining tradeable count this cycle
+bool life   = sm.IsLifetimeLimit(shop, commodity);     // whether the limit is lifetime (never refreshes, 1.30.0)
 int maxBuy  = sm.GetMaxPurchasable(shop, commodity);   // max buyable, constrained by count/currency/capacity
 int maxRec  = sm.GetMaxRecyclable(shop, commodity);    // max recyclable
 

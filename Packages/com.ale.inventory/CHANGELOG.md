@@ -6,6 +6,17 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.30.0] - 2026-12-10
+
+**制作蓝图的可用性校验；终身限购的商品格写法。** 宿主要按自己的规则（如「持有某道具才解锁」）决定哪些蓝图能做，原先只能改蓝图数据；终身限购（刷新计划「不刷新」）的商品格照样写「剩余 N/M」，读起来像会刷新。
+
+### 新增
+
+- `CraftingRuntimeManager.BlueprintValidator`（`Func<CraftingBlueprint, bool>`，空 = 全部可用）与 `IsBlueprintAvailable(bp)`：返回 false 的蓝图 `GetMaxCraftableByMaterials` / `GetMaxCraftable` 为 0、`CanCraftOnce` 为 false、`CraftOnce` 拒绝；每次查询时求值，不缓存。
+- `UiwCraftingView` 收集蓝图列表（含分组折叠页签的蓝图集合）时跳过不可用的蓝图。
+- `ShopRuntimeManager.IsLifetimeLimit(shop, commodity)`：有次数上限、生效刷新计划（商品覆盖，否则组级）为「不刷新」即为终身限购。
+- `UiwShopItemDetail.sellLifetimeRemainingFormat`（默认「限购 {0}/{1}」）与 `sellLifetimeSoldOutText`（默认「已售罄」）：终身限购的商品用这两条，买满时显示整句；任一留空则沿用原写法。按周期刷新与不限次数的商品照旧。
+
 ## [1.29.2] - 2026-12-09
 
 **商店存档只写已成交的进度。** 查询剩余次数时每件商品都会建一条交易进度，原先全部写进存档：宿主逛过几家几百件商品的店后，存档里全是「0 次」的条目（实测 6 家店 1320 条、约 190 KB）。

@@ -24,6 +24,16 @@ namespace Ale.Inventory.Runtime
         /// <summary>成功制作一次后触发（材料已扣、产出已放）。参数为这次的蓝图。供宿主做统计（如制作件数）。</summary>
         public event System.Action<CraftingBlueprint> OnCrafted;
 
+        /// <summary>
+        /// 蓝图可用性的附加校验，由宿主注入（1.30.0）：返回 false = 这个蓝图现在不能做（如宿主规定的未解锁）。空 = 全部可用。
+        /// 通不过的蓝图可制作次数为 0、<see cref="CanCraftOnce"/> 为 false、<see cref="CraftOnce(CraftingBlueprint)"/> 拒绝；
+        /// 制作视图（<c>UiwCraftingView</c>）收集列表时跳过它们。每次查询时求值，不缓存：条件变了，重新打开或刷新视图即可。
+        /// </summary>
+        public System.Func<CraftingBlueprint, bool> BlueprintValidator { get; set; }
+
+        /// <summary>蓝图当前是否可用：非空，且通过 <see cref="BlueprintValidator"/>（未注入时恒为 true）。</summary>
+        public bool IsBlueprintAvailable(CraftingBlueprint bp) => bp != null && (BlueprintValidator == null || BlueprintValidator(bp));
+
         protected override void Init()
         {
             // 蓝图目录来自已注册数据库；无需预初始化。
@@ -44,11 +54,11 @@ namespace Ale.Inventory.Runtime
 
         /// <summary>
         /// 仅按材料计算当前可制作的最大次数：取各消耗道具 floor(持有量 / 单次消耗) 的最小值。
-        /// 不受蓝图「连续制作次数」上限约束（用于「可制作次数」展示）。无消耗道具时返回 0。
+        /// 不受蓝图「连续制作次数」上限约束（用于「可制作次数」展示）。无消耗道具、蓝图不可用（<see cref="IsBlueprintAvailable"/>）时返回 0。
         /// </summary>
         public int GetMaxCraftableByMaterials(CraftingBlueprint bp)
         {
-            if (bp == null || InventoryRuntimeManager.Instance == null) return 0;
+            if (!IsBlueprintAvailable(bp) || InventoryRuntimeManager.Instance == null) return 0;
             if (bp.inputs == null || bp.inputs.Count == 0) return 0;
 
             int max         = int.MaxValue;
@@ -77,10 +87,10 @@ namespace Ale.Inventory.Runtime
             return Mathf.Max(0, max);
         }
 
-        /// <summary>当前材料是否足够制作至少一次（忽略「连续制作次数」上限，仅看材料）。</summary>
+        /// <summary>当前材料是否足够制作至少一次（忽略「连续制作次数」上限，仅看材料）；蓝图不可用时为 false。</summary>
         public bool CanCraftOnce(CraftingBlueprint bp)
         {
-            if (bp == null || InventoryRuntimeManager.Instance == null) return false;
+            if (!IsBlueprintAvailable(bp) || InventoryRuntimeManager.Instance == null) return false;
             if (bp.inputs == null || bp.inputs.Count == 0) return false;
 
             bool anyValid = false;

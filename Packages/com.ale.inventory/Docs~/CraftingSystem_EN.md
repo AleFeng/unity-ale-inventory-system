@@ -131,6 +131,7 @@ Two easily confused concepts:
 
 - The UI detail's "Craftable: N" shows the **materials craftable count** (`GetMaxCraftableByMaterials`).
 - The craft-count selector's (continuous-craft batch) upper limit = the min of the materials craftable count and `maxCraftCount` (`GetMaxCraftable`).
+- **Blueprint availability check (1.30.0)**: the host can assign `BlueprintValidator` (`Func<CraftingBlueprint, bool>`) with its own rule, such as "unlocked only while an item is held". For a blueprint it rejects, `GetMaxCraftableByMaterials` / `GetMaxCraftable` return 0, `CanCraftOnce` is false, `CraftOnce` refuses, and `UiwCraftingView` leaves it out of the list; `IsBlueprintAvailable(bp)` returns the same answer. The rule is evaluated on every query, not cached: when its conditions change, reopen or refresh the crafting view. With no validator, every blueprint is available.
 
 # Runtime API
 
@@ -146,6 +147,10 @@ int owned = cm.GetOwnedAcross(bp, "iron_ingot");          // holdings across cra
 int byMat = cm.GetMaxCraftableByMaterials(bp);            // materials craftable count (for display)
 int max   = cm.GetMaxCraftable(bp);                       // selector upper limit (constrained by continuous craft count)
 bool can  = cm.CanCraftOnce(bp);                          // whether materials are enough to craft once
+bool usable = cm.IsBlueprintAvailable(bp);                // whether the blueprint is available (host check, 1.30.0)
+
+// Host rule: rejected blueprints are not listed and cannot be crafted (1.30.0)
+cm.BlueprintValidator = b => HasUnlocked(b);
 
 // Execute one craft (validates all consumption is sufficient first, then deducts materials across warehouses and places output)
 bool ok = cm.CraftOnce(bp);          // or cm.CraftOnce("craft_sword")

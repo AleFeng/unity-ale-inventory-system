@@ -8,7 +8,7 @@ namespace Ale.Inventory.Runtime.UI
 {
     /// <summary>
     /// 制作主界面（MonoBehaviour）。整合 蓝图模板页签 + 蓝图名搜索 + 分组折叠页签（或多维过滤）+ 排序整理栏 +
-    /// 蓝图虚拟列表 + 蓝图详情。过滤管线：模板 → 分组（主/副；配了 <see cref="multiFilter"/> 时改用多维过滤）→ 名称搜索；
+    /// 蓝图虚拟列表 + 蓝图详情。过滤管线：宿主校验（<see cref="CraftingRuntimeManager.BlueprintValidator"/>，通不过的不列出，1.30.0）→ 模板 → 分组（主/副；配了 <see cref="multiFilter"/> 时改用多维过滤）→ 名称搜索；
     /// 再按所选模板的「整理设置」排序。
     /// 结构与 <see cref="UiwInventoryView"/> 对称。
     /// </summary>
@@ -182,7 +182,7 @@ namespace Ale.Inventory.Runtime.UI
             var list = new List<CraftingBlueprint>();
             foreach (var bp in _allBlueprints)
             {
-                if (bp == null) continue;
+                if (bp == null || !CraftingRuntimeManager.Instance.IsBlueprintAvailable(bp)) continue;   // 宿主判定不可用的蓝图不列出（1.30.0）
                 if (!string.IsNullOrEmpty(_currentTemplate) && bp.templateRef != _currentTemplate) continue;
                 list.Add(bp);
             }
@@ -265,7 +265,7 @@ namespace Ale.Inventory.Runtime.UI
             var list = new List<CraftingBlueprint>();
             foreach (var bp in _allBlueprints)
             {
-                if (bp == null) continue;
+                if (bp == null || !CraftingRuntimeManager.Instance.IsBlueprintAvailable(bp)) continue;   // 宿主判定不可用的蓝图不列出（1.30.0）
                 if (!string.IsNullOrEmpty(_currentTemplate) && bp.templateRef != _currentTemplate) continue;
                 if (multiFilter)
                 {

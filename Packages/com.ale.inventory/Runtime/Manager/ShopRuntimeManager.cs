@@ -132,6 +132,18 @@ namespace Ale.Inventory.Runtime
             return RemainingTradesCore(shop, group, gi, commodity, ci);
         }
 
+        /// <summary>
+        /// 该商品的限购是否终身有效（1.30.0）：有次数上限，且生效刷新计划（商品覆盖，否则组级）为「不刷新」。
+        /// 商品格据此换用终身限购的写法；无限次数、找不到所在分组时返回 false。
+        /// </summary>
+        public bool IsLifetimeLimit(Shop shop, ShopCommodity commodity)
+        {
+            if (shop == null || commodity == null || commodity.tradeLimit < 0) return false;
+            if (!Locate(shop, commodity, out var group, out _, out _)) return false;
+            var schedule = EffectiveSchedule(group, commodity);
+            return schedule == null || schedule.refreshType == ShopRefreshType.Never;
+        }
+
         /// <summary>获取该商品当前可购买的最大次数（综合 可交易次数 / 货币 / 仓库容量）。</summary>
         public int GetMaxPurchasable(Shop shop, ShopCommodity commodity)
         {

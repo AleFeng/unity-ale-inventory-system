@@ -131,6 +131,7 @@
 
 - UI 详情的「可制作：N」展示的是**材料可制作次数**（`GetMaxCraftableByMaterials`）。
 - 制作次数选择器（连续制作批量）的上限 = 材料可制作次数 与 `maxCraftCount` 取小（`GetMaxCraftable`）。
+- **蓝图可用性校验（1.30.0）**：宿主可给 `BlueprintValidator`（`Func<CraftingBlueprint, bool>`）注入一条规则，如「持有某道具才解锁」。返回 false 的蓝图：`GetMaxCraftableByMaterials` / `GetMaxCraftable` 为 0、`CanCraftOnce` 为 false、`CraftOnce` 拒绝，`UiwCraftingView` 收集列表时不列出它；`IsBlueprintAvailable(bp)` 查同一结果。规则每次查询时求值、不缓存，条件变了重新打开或刷新制作视图即可。未注入时全部可用。
 
 # 运行时 API
 
@@ -146,6 +147,10 @@ int owned = cm.GetOwnedAcross(bp, "iron_ingot");          // 跨制作仓库持�
 int byMat = cm.GetMaxCraftableByMaterials(bp);            // 材料可制作次数（用于展示）
 int max   = cm.GetMaxCraftable(bp);                       // 选择器上限（受连续制作次数约束）
 bool can  = cm.CanCraftOnce(bp);                          // 材料是否够做一次
+bool usable = cm.IsBlueprintAvailable(bp);                // 蓝图是否可用（宿主校验，1.30.0）
+
+// 宿主规则：通不过的蓝图不列出、不能做（1.30.0）
+cm.BlueprintValidator = b => HasUnlocked(b);
 
 // 执行一次制作（先校验全部消耗充足，再跨仓库扣材料、放产出）
 bool ok = cm.CraftOnce(bp);          // 或 cm.CraftOnce("craft_sword")

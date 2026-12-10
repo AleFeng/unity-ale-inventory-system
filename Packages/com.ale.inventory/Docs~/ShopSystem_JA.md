@@ -137,7 +137,7 @@ Dictionary<string,int> total = ShopRuntimeManager.Instance.GetTotalPrice(shop, c
 | 曜日 | 毎週更新用（0 = 日曜 … 6 = 土曜） |
 | 日 | 毎月更新用（1-31。その月の日数を超える場合は最終日を採用） |
 
-「更新なし」のとき `tradeLimit` は生涯の上限になります。
+「更新なし」のとき `tradeLimit` は生涯の上限になります。`IsLifetimeLimit(shop, commodity)`（1.30.0）で、ある商品が生涯の購入制限か（回数上限があり、有効な更新スケジュールが「更新なし」）を判定できます。商品セル `UiwShopItemDetail` はこのとき `sellLifetimeRemainingFormat`（既定「限购 {0}/{1}」）を使い、買い切ると `sellLifetimeSoldOutText`（既定「已售罄」。「所持済み」などに変更可）を表示します。
 
 # ランタイム API
 
@@ -149,6 +149,7 @@ var sm = ShopRuntimeManager.Instance;
 // クエリ
 int owned   = sm.GetOwnedCount(shop, itemId);          // 取引倉庫内の保有量（通貨の確認にも使う）
 int left    = sm.GetRemainingTrades(shop, commodity);  // 今周期の残り取引可能回数
+bool life   = sm.IsLifetimeLimit(shop, commodity);     // 生涯の購入制限か（更新なし、1.30.0）
 int maxBuy  = sm.GetMaxPurchasable(shop, commodity);   // 回数/通貨/容量に制約された最大購入数
 int maxRec  = sm.GetMaxRecyclable(shop, commodity);    // 最大買い取り可能数
 

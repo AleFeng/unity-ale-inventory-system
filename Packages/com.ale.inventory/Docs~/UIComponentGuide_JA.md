@@ -628,7 +628,7 @@ public class InventoryUIController : MonoBehaviour
 `Runtime/UI/View/Shop/`：`UiwShopViewBase` + 種類別に分化した `UiwSellShopView`（販売）、`UiwRecycleShopView`（買い取り）、`UiwBarterShopView`（プレースホルダー）。
 
 - `UiwCurrencyBar`（通貨バー）、`UiwFilterTabBar`（フィルタ）、`UiwShopGroupTab`（商品グループタブ）を再利用。
-- 商品セルは `UiwShopItemDetail`（品質背景 + アイコン + 名称 / 単価 + 残り取引可能回数 + 数量選択）を使用。`hoverBorder` を設定するとホバーハイライトが付き、`showDetailOnClick`（既定オン）では行の左クリックでアイテム詳細ポップアップ（`InventoryRuntimeManager.ShowItemDetailPopup`）を開き、行の単価と取引インベントリ内の所持数を渡します。+/- ボタンのクリックでは開きません。売り切れ / 取引不可でグレーアウトした行もホバー・詳細表示ができ、+/- のみ無効になります。
+- 商品セルは `UiwShopItemDetail`（品質背景 + アイコン + 名称 / 単価 + 残り取引可能回数 + 数量選択）を使用。`hoverBorder` を設定するとホバーハイライトが付き、`showDetailOnClick`（既定オン）では行の左クリックでアイテム詳細ポップアップ（`InventoryRuntimeManager.ShowItemDetailPopup`）を開き、行の単価と取引インベントリ内の所持数を渡します。+/- ボタンのクリックでは開きません。売り切れ / 取引不可でグレーアウトした行もホバー・詳細表示ができ、+/- のみ無効になります。残り回数の欄は商品の購入制限に応じて書き分けます：回数無制限は `sellUnlimitedText`、周期ごとに更新は `sellRemainingFormat`、生涯の制限は `sellLifetimeRemainingFormat`、生涯の制限を買い切ったら `sellLifetimeSoldOutText`（1.30.0）。
 - アイテム詳細ポップアップ `UiwItemDetailPopup`：`Show(itemId, count, unitPrice)` の `unitPrice` が非 null のとき、価格欄はアイテムの価格属性の代わりにそれを表示します。数量は `countFormat`（既定 `{0}`、例「所持 {0}」）で表示。右クリックメニューの「表示」は、そのアイテムの所属インベントリ内の合計数を渡します。
 - 商品リストは仮想スクロール `UiwShopCommodityList`（ScrollRect ルートにアタッチ、`cellPrefab` / `scrollRect` / `content` を接続。Content に LayoutGroup なし）を使用。**選択した取引回数はデータモデル `ShopCommodityEntry.times` に格納（セル上ではない）**：仮想スクロールは可視セルのみ保持するため、回数はデータモデルに格納する必要があり、ページ送り / スクロールで画面外に出ても失われない。カート合計と決済は**すべての商品データ**（`UiwShopViewBase.Entries`）で集計し、可視セルではない。
 - 挙動（価格、取引、更新）は [ショップシステム](ShopSystem_JA.md) を参照。

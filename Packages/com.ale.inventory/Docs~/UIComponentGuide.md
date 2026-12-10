@@ -628,7 +628,7 @@ public class InventoryUIController : MonoBehaviour
 `Runtime/UI/View/Shop/`：`UiwShopViewBase` + 按类型分化的 `UiwSellShopView`（售卖）、`UiwRecycleShopView`（回收）、`UiwBarterShopView`（占位）。
 
 - 复用 `UiwCurrencyBar`（货币栏）、`UiwFilterTabBar`（过滤）、`UiwShopGroupTab`（商品组页签）。
-- 商品格子用 `UiwShopItemDetail`（品质背景 + 图标 + 名称 / 单价 + 剩余可交易次数 + 数量选择）。配上 `hoverBorder` 即有悬停高亮；`showDetailOnClick`（默认开）时左键点击本行弹出道具详情弹窗（`InventoryRuntimeManager.ShowItemDetailPopup`），带本行单价与交易仓库里的持有量，+/- 按钮的点击不会触发。售罄 / 不可交易而置灰的行仍可悬停、点开详情，只停用 +/-。
+- 商品格子用 `UiwShopItemDetail`（品质背景 + 图标 + 名称 / 单价 + 剩余可交易次数 + 数量选择）。配上 `hoverBorder` 即有悬停高亮；`showDetailOnClick`（默认开）时左键点击本行弹出道具详情弹窗（`InventoryRuntimeManager.ShowItemDetailPopup`），带本行单价与交易仓库里的持有量，+/- 按钮的点击不会触发。售罄 / 不可交易而置灰的行仍可悬停、点开详情，只停用 +/-。剩余一栏按商品的限购写：不限次数 `sellUnlimitedText`、按周期刷新 `sellRemainingFormat`、终身限购 `sellLifetimeRemainingFormat`，终身限购买满时 `sellLifetimeSoldOutText`（1.30.0）。
 - 道具详情弹窗 `UiwItemDetailPopup`：`Show(itemId, count, unitPrice)` 的 `unitPrice` 非空时价格区显示它（代替道具的价格属性）；数量按 `countFormat`（默认 `{0}`，如填「持有 {0}」）显示。右键菜单「查看」传的是该道具在所在仓库里的总数。
 - 商品列表用虚拟滚动 `UiwShopCommodityList`（挂在 ScrollRect 根，接 `cellPrefab` / `scrollRect` / `content`；Content 不挂 LayoutGroup）。**选中的交易次数存于数据模型 `ShopCommodityEntry.times`（不在格子上）**：虚拟滚动只保留可见格，故次数必须存数据模型，翻页 / 滚动离屏后不丢失；购物车总价与结算按**全部商品数据**（`UiwShopViewBase.Entries`）汇总，而非可见格。
 - 行为（价格、交易、刷新）见 [商店系统](ShopSystem.md)。

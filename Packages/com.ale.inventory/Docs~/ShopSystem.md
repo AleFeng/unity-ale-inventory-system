@@ -137,7 +137,7 @@ Dictionary<string,int> total = ShopRuntimeManager.Instance.GetTotalPrice(shop, c
 | 星期几 | 每周刷新用（0 = 周日 … 6 = 周六） |
 | 几号 | 每月刷新用（1-31；超出当月天数取最后一天） |
 
-「不刷新」时 `tradeLimit` 即终身上限。
+「不刷新」时 `tradeLimit` 即终身上限。`IsLifetimeLimit(shop, commodity)`（1.30.0）判断某商品是否终身限购（有次数上限、生效刷新计划为「不刷新」）；商品格 `UiwShopItemDetail` 据此改用 `sellLifetimeRemainingFormat`（默认「限购 {0}/{1}」），买满时显示 `sellLifetimeSoldOutText`（默认「已售罄」，可改成「已拥有」等）。
 
 # 运行时 API
 
@@ -149,6 +149,7 @@ var sm = ShopRuntimeManager.Instance;
 // 查询
 int owned   = sm.GetOwnedCount(shop, itemId);          // 交易仓库中持有量（也用于查货币）
 int left    = sm.GetRemainingTrades(shop, commodity);  // 本周期剩余可交易次数
+bool life   = sm.IsLifetimeLimit(shop, commodity);     // 是否终身限购（不刷新，1.30.0）
 int maxBuy  = sm.GetMaxPurchasable(shop, commodity);   // 受 次数/货币/容量 约束的最大购买数
 int maxRec  = sm.GetMaxRecyclable(shop, commodity);    // 最大可回收数
 

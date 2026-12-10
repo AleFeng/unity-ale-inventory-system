@@ -131,6 +131,7 @@ Inventory Editor 上部の「**クラフトシステム**」タブをクリッ�
 
 - UI 詳細の「作成可能：N」が表示するのは**材料の作成可能回数**（`GetMaxCraftableByMaterials`）です。
 - 作成回数セレクター（連続作成の一括）の上限 = 材料の作成可能回数 と `maxCraftCount` の小さい方（`GetMaxCraftable`）。
+- **レシピの利用可否チェック（1.30.0）**：ホストは `BlueprintValidator`（`Func<CraftingBlueprint, bool>`）に独自のルール（「あるアイテムを所持しているときだけ解放」など）を設定できます。false を返したレシピは `GetMaxCraftableByMaterials` / `GetMaxCraftable` が 0、`CanCraftOnce` が false、`CraftOnce` は拒否され、`UiwCraftingView` の一覧にも出ません。`IsBlueprintAvailable(bp)` で同じ結果を取得できます。ルールは問い合わせのたびに評価され、キャッシュしません。条件が変わったら作成ビューを開き直すか更新してください。未設定のときはすべて利用可能です。
 
 # ランタイム API
 
@@ -146,6 +147,10 @@ int owned = cm.GetOwnedAcross(bp, "iron_ingot");          // クラフト倉庫�
 int byMat = cm.GetMaxCraftableByMaterials(bp);            // 材料の作成可能回数（表示用）
 int max   = cm.GetMaxCraftable(bp);                       // セレクター上限（連続作成回数に制約される）
 bool can  = cm.CanCraftOnce(bp);                          // 材料が 1 回分足りるか
+bool usable = cm.IsBlueprintAvailable(bp);                // レシピが利用可能か（ホストのチェック、1.30.0）
+
+// ホストのルール：通らないレシピは一覧に出ず、作成もできない（1.30.0）
+cm.BlueprintValidator = b => HasUnlocked(b);
 
 // 1 回作成を実行（先に全消費が十分か検証し、次に倉庫をまたいで材料を差し引き、産出を入れる）
 bool ok = cm.CraftOnce(bp);          // または cm.CraftOnce("craft_sword")

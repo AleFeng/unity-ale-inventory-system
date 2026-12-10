@@ -64,6 +64,10 @@ namespace Ale.Inventory.Runtime.UI
         public TextValue recycleOwnedFormat = new TextValue("持有 {0}");
         [Tooltip("售卖次数不限时的整句文本。")]
         public TextValue sellUnlimitedText = new TextValue("剩余 ∞");
+        [Tooltip("限购终身有效（刷新计划为「不刷新」）时的剩余次数格式：{0}=剩余, {1}=上限。空 = 沿用售卖剩余次数格式。")]
+        public TextValue sellLifetimeRemainingFormat = new TextValue("限购 {0}/{1}");
+        [Tooltip("限购终身有效且已买满时的整句文本（如「已售罄」「已拥有」）。空 = 照剩余次数格式写 0。")]
+        public TextValue sellLifetimeSoldOutText = new TextValue("已售罄");
 
         #region 运行时状态
 
@@ -118,6 +122,17 @@ namespace Ale.Inventory.Runtime.UI
             Synthetic  = entry != null && entry.synthetic;
             gameObject.SetActive(true);
             RefreshDisplay();   // 内部据 entry.times 设置计数器（并钳制到当前最大可交易次数）
+        }
+
+        /// <summary>售卖剩余一栏：不限次数 / 终身限购（1.30.0，买满时可换整句）/ 按刷新周期限购。</summary>
+        private string SellRemainingText(ShopRuntimeManager shopMgr, int remainingTrades)
+        {
+            if (_commodity.tradeLimit < 0) return sellUnlimitedText.ResolveText();
+            if (!shopMgr.IsLifetimeLimit(_shop, _commodity))
+                return string.Format(sellRemainingFormat.ResolveText(), remainingTrades, _commodity.tradeLimit);
+            if (remainingTrades <= 0 && !sellLifetimeSoldOutText.IsEmpty) return sellLifetimeSoldOutText.ResolveText();
+            var format = sellLifetimeRemainingFormat.IsEmpty ? sellRemainingFormat : sellLifetimeRemainingFormat;
+            return string.Format(format.ResolveText(), remainingTrades, _commodity.tradeLimit);
         }
 
         /// <summary>设为空态（隐藏，从对象池回收时调用）。</summary>
@@ -190,10 +205,7 @@ namespace Ale.Inventory.Runtime.UI
             }
             else // 售卖 /（等价交换占位按售卖显示）
             {
-                if (remainingText)
-                    remainingText.text = _commodity.tradeLimit < 0
-                        ? sellUnlimitedText.ResolveText()
-                        : string.Format(sellRemainingFormat.ResolveText(), remainingTrades, _commodity.tradeLimit);
+                if (remainingText) remainingText.text = SellRemainingText(shopMgr, remainingTrades);
             }
 
             if (counter)
