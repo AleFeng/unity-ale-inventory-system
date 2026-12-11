@@ -6,6 +6,19 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.30.1] - 2026-12-11
+
+**Demo 的价格区改由布局组定宽。** 商品格的价格格子固定 36 宽，长一点的价格（如 1,280,000 需约 65 宽）溢出格子；道具条目的价格区固定 150 宽（悬停提示 100），放不下时格子被压窄。
+
+### 修复
+
+- Demo `PF_UiwShopItemDetail`：价格区 `Info/PriceContainer` 横向铺满 `Info`，`HorizontalLayoutGroup` 勾上控制子项宽度，价格格子按内容定宽、靠左排列。
+- Demo `PF_UiwInventoryItemDetail`：价格区加横向 `ContentSizeFitter`（轴心在右，向左伸长）；悬停提示 `PF_UiwItemTooltip` 与详情弹窗 `PF_UiwItemDetailPopup` 嵌套此预制体，随之生效。
+
+### 说明
+
+- 宿主自制价格格子时，格子上不要挂 `ContentSizeFitter`、宽度交给价格区的布局组：父布局组不控制子项宽度时，会按格子的旧宽度摆位，格子再以中心为轴改宽，偏出新旧宽度差的一半，要等下一次重排才归位。
+
 ## [1.30.0] - 2026-12-10
 
 **制作蓝图的可用性校验；终身限购的商品格写法。** 宿主要按自己的规则（如「持有某道具才解锁」）决定哪些蓝图能做，原先只能改蓝图数据；终身限购（刷新计划「不刷新」）的商品格照样写「剩余 N/M」，读起来像会刷新。
