@@ -645,7 +645,7 @@ public class InventoryUIController : MonoBehaviour
 | `UiwCraftingInputCell` | 消費アイテム行（アイコン / 名称 / 要求 / 保有） |
 | `UiwCraftingBlueprintList` | ブループリント仮想スクロールリスト（`UiwVirtualOrderList` を継承、選択ハイライト + 選択イベントを追加サポート） |
 | `UiwCraftingGroupFilter` | グループ折りたたみタブ（主グループから副グループを展開、`UiwFoldTab` を再利用） |
-| `UiwGroupTagMultiFilter` | 多次元フィルタ：`dimensions` の各項目で名前・比較フィールド（主グループ / 副グループ）・`multiSelect`・`tagPrefix` または `tagIds`・タブの `container` を設定。`tabPrefab` には `Button` が必要。`UiwCraftingView.multiFilter` に設定するとグループ折りたたみタブの代わりに使用 |
+| `UiwGroupTagMultiFilter` | 多次元フィルタ：`dimensions` の各項目で名前・比較フィールド（主グループ / 副グループ）・`multiSelect`・`hideAllTab`（単一選択のみ：「すべて」タブなし、常に 1 つ選択、リセット時は先頭のタグ。1.31.0）・`tagPrefix` または `tagIds`・タブの `container` を設定。`tabPrefab` には `Button` が必要。`UiwCraftingView.multiFilter` に設定するとグループ折りたたみタブの代わりに使用 |
 
 挙動（レシピ、クラフト倉庫、作成可能回数）は [クラフトシステム](CraftingSystem_JA.md) を参照。
 

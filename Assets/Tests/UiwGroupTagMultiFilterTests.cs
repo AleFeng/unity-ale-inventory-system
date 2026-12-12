@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using System.Linq;
 using Ale.Inventory.Runtime;
 using Ale.Inventory.Runtime.UI;
+using Ale.Toolkit.Runtime.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Ale.Inventory.Tests
 {
-    /// <summary>多维过滤：主分组单选 × 副分组单选 × 副分组多选，各种组合的筛选结果。</summary>
+    /// <summary>多维过滤：主分组单选 × 副分组单选 × 副分组多选，各种组合的筛选结果；单选维不设「全部」（hideAllTab）。</summary>
     public class UiwGroupTagMultiFilterTests
     {
         private GameObject _go;
@@ -105,6 +107,51 @@ namespace Ale.Inventory.Tests
             _filter.SetTags(new[] { new CraftingGroupTag("tier_t1"), new CraftingGroupTag("tier_t3") });
             CollectionAssert.AreEqual(new[] { "tier_t3", "tier_t1" }, _filter.GetDimensionTags(Tier));
             Assert.AreEqual(0, _filter.GetSelected(Tier).Count, "SetTags 重置为不限");
+        }
+
+        [Test]
+        public void HideAllTab_NoAllTab_AlwaysOneSelected()
+        {
+            var go = new GameObject("ver");
+            try
+            {
+                var container = new GameObject("tabs").transform;
+                container.SetParent(go.transform);
+                var prefab = new GameObject("tab", typeof(Button)).AddComponent<UiwTabButton>();
+                prefab.transform.SetParent(go.transform);
+                prefab.selectedIndicator = new GameObject("selected");
+                prefab.selectedIndicator.transform.SetParent(prefab.transform);
+
+                var f = go.AddComponent<UiwGroupTagMultiFilter>();
+                f.tabPrefab = prefab;
+                f.dimensions.Add(new UiwGroupTagMultiFilter.Dimension { name = "版本", tagPrefix = "ver_", hideAllTab = true, container = container });
+                f.dimensions.Add(new UiwGroupTagMultiFilter.Dimension { name = "技能", tagPrefix = "skill_", multiSelect = true, hideAllTab = true });
+                int changes = 0;
+                f.OnFilterChanged += () => changes++;
+                f.SetTags(new[] { "ver_normal", "ver_modded", "skill_swift" }.Select(id => (Ale.Toolkit.Runtime.GroupTag)new CraftingGroupTag(id, id)));
+
+                CollectionAssert.AreEqual(new[] { "ver_normal" }, f.GetSelected(0), "SetTags 选中第一个标签");
+                Assert.AreEqual(0, f.GetSelected(1).Count, "多选维忽略 hideAllTab");
+                var tabs = container.GetComponentsInChildren<UiwTabButton>(true);
+                CollectionAssert.AreEqual(new[] { "ver_normal", "ver_modded" }, tabs.Select(t => t.InventoryId).ToArray(), "没有「全部」页签");
+                CollectionAssert.AreEqual(new[] { true, false }, tabs.Select(t => t.selectedIndicator.activeSelf).ToArray());
+                Assert.IsTrue(f.Matches(null, new[] { "ver_normal" }));
+                Assert.IsFalse(f.Matches(null, new[] { "ver_modded" }));
+                Assert.IsFalse(f.Matches(null, new string[0]), "没有版本标签的条目也筛掉");
+
+                f.Clear(0);
+                Assert.AreEqual(0, changes, "已在第一个标签：Clear 不变");
+                tabs[1].GetComponent<Button>().onClick.Invoke();
+                CollectionAssert.AreEqual(new[] { "ver_modded" }, f.GetSelected(0));
+                CollectionAssert.AreEqual(new[] { false, true }, tabs.Select(t => t.selectedIndicator.activeSelf).ToArray());
+                f.Clear(0);
+                CollectionAssert.AreEqual(new[] { "ver_normal" }, f.GetSelected(0), "Clear 选回第一个标签");
+                Assert.AreEqual(2, changes);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
     }
 }

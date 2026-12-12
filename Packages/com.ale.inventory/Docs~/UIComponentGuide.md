@@ -645,7 +645,7 @@ public class InventoryUIController : MonoBehaviour
 | `UiwCraftingInputCell` | 消耗道具行（图标 / 名称 / 需求 / 持有） |
 | `UiwCraftingBlueprintList` | 蓝图虚拟滚动列表（继承 `UiwVirtualOrderList`，额外支持选中高亮 + 选中事件） |
 | `UiwCraftingGroupFilter` | 分组折叠页签（主分组折叠出副分组，复用 `UiwFoldTab`） |
-| `UiwGroupTagMultiFilter` | 多维过滤：`dimensions` 每项配名称、比对字段（主分组 / 副分组）、`multiSelect`、`tagPrefix` 或 `tagIds`、页签容器 `container`；`tabPrefab` 需带 `Button`。配在 `UiwCraftingView.multiFilter` 上即代替分组折叠页签 |
+| `UiwGroupTagMultiFilter` | 多维过滤：`dimensions` 每项配名称、比对字段（主分组 / 副分组）、`multiSelect`、`hideAllTab`（单选维不设「全部」、始终选中一个，重置时回到第一个标签，1.31.0）、`tagPrefix` 或 `tagIds`、页签容器 `container`；`tabPrefab` 需带 `Button`。配在 `UiwCraftingView.multiFilter` 上即代替分组折叠页签 |
 
 行为（配方、制作仓库、可制作次数）见 [制作系统](CraftingSystem.md)。
 

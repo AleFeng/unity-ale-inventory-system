@@ -645,7 +645,7 @@ Sections 2–9 focus on the backpack UI. The shop and crafting screens and other
 | `UiwCraftingInputCell` | Input item row (icon / name / requirement / holdings) |
 | `UiwCraftingBlueprintList` | Blueprint virtual-scroll list (inherits `UiwVirtualOrderList`, additionally supporting selection highlight + selection event) |
 | `UiwCraftingGroupFilter` | Collapsible group tabs (a primary group unfolds its secondary groups, reusing `UiwFoldTab`) |
-| `UiwGroupTagMultiFilter` | Multi-dimension filter: each `dimensions` entry sets a name, the compared field (primary / secondary group), `multiSelect`, `tagPrefix` or `tagIds`, and the tab `container`; `tabPrefab` needs a `Button`. Assigned to `UiwCraftingView.multiFilter` it replaces the collapsible group tabs |
+| `UiwGroupTagMultiFilter` | Multi-dimension filter: each `dimensions` entry sets a name, the compared field (primary / secondary group), `multiSelect`, `hideAllTab` (single-select only: no "All" tab, one tag always selected, resets to the first tag; 1.31.0), `tagPrefix` or `tagIds`, and the tab `container`; `tabPrefab` needs a `Button`. Assigned to `UiwCraftingView.multiFilter` it replaces the collapsible group tabs |
 
 Behavior (recipes, crafting warehouses, craftable count) — see [Crafting System](CraftingSystem_EN.md).
 

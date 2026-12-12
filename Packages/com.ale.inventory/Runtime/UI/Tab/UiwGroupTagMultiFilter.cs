@@ -13,7 +13,8 @@ namespace Ale.Inventory.Runtime.UI
     /// 维度数、每一维比对哪个字段、单选还是多选、收哪一族标签，全部由调用方配置；本组件不认具体数据类型（蓝图、商品……），
     /// 只回答「某条目的标签能否通过当前筛选」（<see cref="Matches"/>）。
     /// <para>过滤逻辑：每一维「选中集合为空 = 不限；否则条目在该维的标签与选中集合有交集」，各维之间取与。
-    /// 单选维度至多选一个标签（「全部」页签 = 不限）；多选维度点一下加入、再点移除，「清空」页签清空本维。</para>
+    /// 单选维度至多选一个标签（「全部」页签 = 不限）；多选维度点一下加入、再点移除，「清空」页签清空本维。
+    /// 单选维度配了 <see cref="Dimension.hideAllTab"/> 时没有「全部」页签，始终选中一个标签，重置时回到本维第一个标签（1.31.0）。</para>
     /// <para>与两级单选树 <see cref="UiwCraftingGroupFilter"/> 并存；<see cref="UiwCraftingView"/> 配了本组件时用它代替那棵树。</para>
     /// </summary>
     public class UiwGroupTagMultiFilter : MonoBehaviour
@@ -37,6 +38,8 @@ namespace Ale.Inventory.Runtime.UI
             public TagField field = TagField.Secondary;
             [Tooltip("多选：可同时选多个标签，选中集合为空 = 不限。单选：至多一个，「全部」= 不限。")]
             public bool multiSelect;
+            [Tooltip("仅单选维度：不生成「全部」页签，始终选中一个标签；SetTags 与 Clear 时选回本维第一个标签。")]
+            public bool hideAllTab;
             [Tooltip("本维收哪些标签：按 ID 前缀从 SetTags 给的标签里筛（如 tier_）。tagIds 非空时以 tagIds 为准。")]
             public string tagPrefix;
             [Tooltip("本维的标签 ID（按此顺序显示）。为空时按 tagPrefix 筛。")]
@@ -69,7 +72,7 @@ namespace Ale.Inventory.Runtime.UI
         public IReadOnlyList<string> GetDimensionTags(int dim) => _dimTags[dim];
 
         /// <summary>
-        /// 用一组分组标签（ID + 显示名）确定各维收的标签并重建页签，所有维度重置为不限。不触发 <see cref="OnFilterChanged"/>。
+        /// 用一组分组标签（ID + 显示名）确定各维收的标签并重建页签，所有维度重置为不限（<see cref="Dimension.hideAllTab"/> 的维度选中第一个标签）。不触发 <see cref="OnFilterChanged"/>。
         /// </summary>
         public void SetTags(IEnumerable<GroupTag> tags)
         {
@@ -91,7 +94,9 @@ namespace Ale.Inventory.Runtime.UI
                     foreach (var t in all)
                         if (t.id.StartsWith(d.tagPrefix, StringComparison.Ordinal)) ids.Add(t.id);
                 _dimTags.Add(ids);
-                _selected.Add(new HashSet<string>());
+                var sel = new HashSet<string>();
+                if (AlwaysSelected(d) && ids.Count > 0) sel.Add(ids[0]);
+                _selected.Add(sel);
             }
             RebuildTabs();
         }
@@ -129,13 +134,23 @@ namespace Ale.Inventory.Runtime.UI
             Changed(dim);
         }
 
-        /// <summary>本维不限（单选的「全部」、多选的「清空」）。</summary>
+        /// <summary>本维不限（单选的「全部」、多选的「清空」）；<see cref="Dimension.hideAllTab"/> 的维度改为选回第一个标签。</summary>
         public void Clear(int dim)
         {
-            if (dim < 0 || dim >= _selected.Count || _selected[dim].Count == 0) return;
-            _selected[dim].Clear();
+            if (dim < 0 || dim >= _selected.Count) return;
+            var sel = _selected[dim];
+            var tags = _dimTags[dim];
+            if (AlwaysSelected(dimensions[dim]) && tags.Count > 0)
+            {
+                Select(dim, tags[0]);
+                return;
+            }
+            if (sel.Count == 0) return;
+            sel.Clear();
             Changed(dim);
         }
+
+        private static bool AlwaysSelected(Dimension d) => d.hideAllTab && !d.multiSelect;
 
         private void Changed(int dim)
         {
@@ -172,7 +187,7 @@ namespace Ale.Inventory.Runtime.UI
                 if (!tabPrefab || !d.container) continue;
 
                 int dim = i;
-                list.Add(NewTab(d.container, null, () => Clear(dim)));   // 首个页签：单选「全部」/ 多选「清空」
+                if (!AlwaysSelected(d)) list.Add(NewTab(d.container, null, () => Clear(dim)));   // 首个页签：单选「全部」/ 多选「清空」
                 foreach (var id in _dimTags[i])
                 {
                     var tagId = id;
@@ -197,11 +212,12 @@ namespace Ale.Inventory.Runtime.UI
             var list = _tabs[dim];
             var sel  = _selected[dim];
             bool multi = dimensions[dim].multiSelect;
+            bool hasAll = !AlwaysSelected(dimensions[dim]);
             for (int k = 0; k < list.Count; k++)
             {
                 var tab = list[k];
                 if (!tab) continue;
-                if (k == 0) tab.SetData(null, (multi ? clearLabel : allLabel).ResolveText(), !multi && sel.Count == 0);
+                if (hasAll && k == 0) tab.SetData(null, (multi ? clearLabel : allLabel).ResolveText(), !multi && sel.Count == 0);
                 else        tab.SetData(tab.InventoryId, Name(tab.InventoryId), sel.Contains(tab.InventoryId));
             }
         }

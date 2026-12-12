@@ -6,6 +6,14 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [1.31.0] - 2026-12-12
+
+**多维过滤的单选维可以不设「全部」。** 单选维原先固定在首位生成「全部」页签（= 不限）；要「二选一、总有一个选中」的维度（如制作界面的「普通 / 魔改」）做不到。
+
+### 新增
+
+- `UiwGroupTagMultiFilter.Dimension.hideAllTab`（默认 false，只对单选维生效）：不生成「全部」页签，始终选中一个标签；`SetTags` 时选中本维第一个标签（不触发 `OnFilterChanged`），`Clear` 改为选回第一个标签（已在第一个时不变、不触发）。本维没有标签时照旧不限。
+
 ## [1.30.1] - 2026-12-11
 
 **Demo 的价格区改由布局组定宽。** 商品格的价格格子固定 36 宽，长一点的价格（如 1,280,000 需约 65 宽）溢出格子；道具条目的价格区固定 150 宽（悬停提示 100），放不下时格子被压窄。
