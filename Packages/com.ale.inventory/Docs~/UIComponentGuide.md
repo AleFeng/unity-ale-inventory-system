@@ -466,7 +466,7 @@ Prefab_InventoryView  [UiwInventoryView]
 ├── ToolbarRow        [HorizontalLayoutGroup]
 │   ├── FilterContainer  [HorizontalLayoutGroup + UiwFilterTabBar] ← 过滤页签栏组件
 │   └── SortBar          [HorizontalLayoutGroup + UiwSortToolbar]   ← 排序整理栏组件
-│       ├── SortDropdown     [Dropdown]
+│       ├── SortDropdown     [Dropdown/TMP_Dropdown]
 │       ├── SortDirButton    [Button → SortDirLabel(Text/TMP_Text)]
 │       └── AutoSortButton   [Button]
 │

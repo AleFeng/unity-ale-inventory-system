@@ -6,6 +6,15 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [Unreleased]
+
+**Demo 的整理栏下拉换成 TMP。** 配合 `com.ale.toolkit` `[Unreleased]`：定义了 `ATK_TMP` 时 `UiwSortToolbar.sortDropdown` 改为 `TMP_Dropdown`，Demo 里原来的 UGUI 旧版 `Dropdown` 接不上，填排序项时报空引用。
+
+### 变更
+
+- Demo `PF_UiwSortToolbar`（`Assets/Demo` 与 `Samples~/Demo` 同步）：`SortDropdown` 换成 `TMP_Dropdown`（颜色、导航、模板照旧），标题 `Label` 与选项模板 `Item Label` 换成 `TextMeshProUGUI`（NotoSansSC，11 号，同栏里的升降序文字），并进根上的字库事件。需要与上述 toolkit 版本一起用。
+- `Docs~/UIComponentGuide`（中英日）的整理栏结构图：`SortDropdown` 写成 `Dropdown/TMP_Dropdown`（同 `SortDirLabel` 的 `Text/TMP_Text`）。
+
 ## [1.31.0] - 2026-12-12
 
 **多维过滤的单选维可以不设「全部」。** 单选维原先固定在首位生成「全部」页签（= 不限）；要「二选一、总有一个选中」的维度（如制作界面的「普通 / 魔改」）做不到。

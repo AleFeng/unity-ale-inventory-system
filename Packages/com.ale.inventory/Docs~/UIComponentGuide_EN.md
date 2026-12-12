@@ -466,7 +466,7 @@ Prefab_InventoryView  [UiwInventoryView]
 ├── ToolbarRow        [HorizontalLayoutGroup]
 │   ├── FilterContainer  [HorizontalLayoutGroup + UiwFilterTabBar] ← filter tab bar component
 │   └── SortBar          [HorizontalLayoutGroup + UiwSortToolbar]   ← sort bar component
-│       ├── SortDropdown     [Dropdown]
+│       ├── SortDropdown     [Dropdown/TMP_Dropdown]
 │       ├── SortDirButton    [Button → SortDirLabel(Text/TMP_Text)]
 │       └── AutoSortButton   [Button]
 │
