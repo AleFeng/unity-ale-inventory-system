@@ -84,6 +84,10 @@ namespace Ale.Inventory.Runtime.UI
         /// <summary>本行绑定的商品配置。</summary>
         public ShopCommodity Commodity => _commodity;
 
+        /// <summary>置灰组就是根 CanvasGroup 时，滚入淡入（在 <see cref="Bind"/> 之后才播）只淡到置灰的不透明度，不盖掉置灰。</summary>
+        protected override float RootShowAlpha =>
+            interactableGroup && interactableGroup.gameObject == gameObject && !_tradable ? disabledAlpha : 1f;
+
         /// <summary>是否为合成商品（未配置商品组的默认回收，结算走 RecycleItem）。</summary>
         public bool Synthetic { get; private set; }
 

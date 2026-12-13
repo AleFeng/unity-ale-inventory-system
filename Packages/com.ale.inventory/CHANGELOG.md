@@ -6,6 +6,22 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
+## [Unreleased]
+
+**制作蓝图条目可显示功能标签。** 蓝图条目继承了道具显示基类的功能标签字段，但绑定蓝图时不画标签，配了标签容器也是空的；要在蓝图列表里看出产出道具带什么标签（如「恶堕」），只能点开右栏。
+
+### 变更
+
+- `UiwCraftingBlueprintCell.Bind` 显示主产出道具的功能标签（`ApplyItemLabels`，与商品格同一写法：道具自身 ∪ 模板的标签，跳过 `hideInUI`），`SetEmpty` 清掉。预制体没配 `itemTagsContainer` / `textTagsPrefab` 时照旧不显示，Demo 的蓝图条目没配，表现不变。`Docs~/ItemSystem`、`Docs~/UIComponentGuide`（中英日）的蓝图条目一行同步。
+
+## [1.32.1] - 2026-12-13
+
+**买满的商品重新打开商店后不再置灰。** 商品格不可交易（买到上限、终身限购已拥有、道具缺失）时把置灰组的不透明度降到 `disabledAlpha`；Demo 与常见接法的置灰组就是商品格根上的 CanvasGroup，而列表在绑定之后对同一个根 CanvasGroup 播滚入淡入、固定淡到 1，置灰被盖掉。只有当场买满（就地刷新、不播淡入）时那一行是灰的，重开商店、切页签、滚动后都恢复完全显示。需要与 `com.ale.toolkit` `[Unreleased]` 一起用。
+
+### 修复
+
+- `UiwShopItemDetail` 覆写 `RootShowAlpha`：置灰组是根 CanvasGroup 且本行不可交易时，滚入淡入只淡到 `disabledAlpha`。置灰组挂在子节点上时根照旧淡到 1。
+
 ## [1.32.0] - 2026-12-13
 
 **槽位列表的自动模式可选排列方向。** 自动模式原先只能靠装备槽父节点上的 HorizontalLayoutGroup 从左到右排；装备槽要从右往左排或竖着排，只能改用手动模式逐个摆。
