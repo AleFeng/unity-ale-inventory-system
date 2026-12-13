@@ -641,7 +641,7 @@ public class InventoryUIController : MonoBehaviour
 |------|------|
 | `UiwCraftingView` | メイン画面：ブループリントテンプレートタブ + 名称検索 + グループ折りたたみタブ（`UiwCraftingGroupFilter`）+ ソートバー + ブループリント仮想リスト + 詳細 |
 | `UiwCraftingDetail` | ブループリント詳細：主 / 副産出、消費リスト、作成可能回数、作成回数選択（`UiwNumberCounter`）、作成 / 停止 + プログレスバー |
-| `UiwCraftingBlueprintCell` | ブループリント一覧エントリ（主産出アイコン + 名称 + 属性表示行） |
+| `UiwCraftingBlueprintCell` | ブループリント一覧エントリ（主産出アイコン + 名称 + 属性表示行 + 主産出アイテムの機能タグ、タグコンテナ設定時。1.33.0） |
 | `UiwCraftingInputCell` | 消費アイテム行（アイコン / 名称 / 要求 / 保有） |
 | `UiwCraftingBlueprintList` | ブループリント仮想スクロールリスト（`UiwVirtualOrderList` を継承、選択ハイライト + 選択イベントを追加サポート） |
 | `UiwCraftingGroupFilter` | グループ折りたたみタブ（主グループから副グループを展開、`UiwFoldTab` を再利用） |

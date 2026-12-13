@@ -641,7 +641,7 @@ Sections 2–9 focus on the backpack UI. The shop and crafting screens and other
 |------|------|
 | `UiwCraftingView` | Main screen: blueprint-template tabs + name search + collapsible group tabs (`UiwCraftingGroupFilter`) + sort bar + blueprint virtual list + detail |
 | `UiwCraftingDetail` | Blueprint detail: primary / secondary outputs, input list, craftable count, craft-count selector (`UiwNumberCounter`), craft / stop + progress bar |
-| `UiwCraftingBlueprintCell` | Blueprint list entry (primary-output icon + name + attribute display rows) |
+| `UiwCraftingBlueprintCell` | Blueprint list entry (primary-output icon + name + attribute display rows + the primary-output item's function tags, when a tag container is set; 1.33.0) |
 | `UiwCraftingInputCell` | Input item row (icon / name / requirement / holdings) |
 | `UiwCraftingBlueprintList` | Blueprint virtual-scroll list (inherits `UiwVirtualOrderList`, additionally supporting selection highlight + selection event) |
 | `UiwCraftingGroupFilter` | Collapsible group tabs (a primary group unfolds its secondary groups, reusing `UiwFoldTab`) |

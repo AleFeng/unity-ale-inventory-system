@@ -6,7 +6,7 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
-## [Unreleased]
+## [1.33.0] - 2026-12-13
 
 **制作蓝图条目可显示功能标签。** 蓝图条目继承了道具显示基类的功能标签字段，但绑定蓝图时不画标签，配了标签容器也是空的；要在蓝图列表里看出产出道具带什么标签（如「恶堕」），只能点开右栏。
 

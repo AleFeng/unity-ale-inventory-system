@@ -8,6 +8,7 @@ namespace Ale.Inventory.Runtime.UI
     /// <summary>
     /// 制作蓝图列表条目（MonoBehaviour）。左侧显示主产出道具图标，右上显示蓝图名称，
     /// 右下按蓝图模板「UI 设置 - 属性字段显示」逐行显示「Label 值」（值取自主产出道具的属性）。
+    /// 配置了基类的功能标签容器时，显示主产出道具的功能标签（同商品格，跳过 hideInUI 的标签）。
     /// 点击选中并通过 <see cref="OnClicked"/> 通知列表。图标 / 名称继承自 <see cref="UiwInventoryItemBase"/>。
     /// </summary>
     public class UiwCraftingBlueprintCell : UiwInventoryItemBase, IPointerClickHandler
@@ -40,6 +41,7 @@ namespace Ale.Inventory.Runtime.UI
             if (nameText) nameText.text = ResolveName(bp);
             SetTooltipItemId(main != null ? main.itemId : null);
 
+            ApplyItemLabels(item);
             ApplyAttrLines(bp, item);
             if (selectedIndicator) selectedIndicator.SetActive(selected);
             gameObject.SetActive(true);
@@ -58,6 +60,7 @@ namespace Ale.Inventory.Runtime.UI
             ClearIcon();
             ClearNameAndQuality();
             SetTooltipItemId(null);
+            ClearItemLabels();
             _linePool.RecycleAll();
             if (selectedIndicator) selectedIndicator.SetActive(false);
             gameObject.SetActive(false);

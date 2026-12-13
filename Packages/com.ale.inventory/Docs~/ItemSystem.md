@@ -185,7 +185,7 @@ bool canDrop = InventoryDataManager.Instance.IsItemDiscardable("sword_01");
 | `UiwInventoryItemSimple` | 简版格子：仅图标 + 数量（货币栏等） |
 | `UiwInventoryItemDetail` | 完整格子：图标 / 名称 / 描述 / 品质背景 / 数量 / 价格 / 悬停高亮 / 堆叠已满动画 |
 | `UiwShopItemDetail` | 商店格子：品质背景 + 图标 + 名称 / 单价 + 剩余可交易次数 + 数量选择 |
-| `UiwCraftingBlueprintCell` | 蓝图条目：主产出图标 + 蓝图名 + 按蓝图配置显示主产出道具属性 |
+| `UiwCraftingBlueprintCell` | 蓝图条目：主产出图标 + 蓝图名 + 按蓝图配置显示主产出道具属性 + 主产出道具的功能标签（配了标签容器时） |
 
 各组件的 Inspector 参数与预制体制作见 [UI 组件指南](UIComponentGuide.md)。
 

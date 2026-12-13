@@ -185,7 +185,7 @@ The cell components under `Runtime/UI/Item/` automatically pull icon / name / qu
 | `UiwInventoryItemSimple` | Simple cell: icon + count only (currency bars, etc.) |
 | `UiwInventoryItemDetail` | Full cell: icon / name / description / quality background / count / price / hover highlight / stack-full animation |
 | `UiwShopItemDetail` | Shop cell: quality background + icon + name / unit price + remaining tradeable count + quantity selector |
-| `UiwCraftingBlueprintCell` | Blueprint entry: primary-output icon + blueprint name + primary-output item attributes shown per blueprint config |
+| `UiwCraftingBlueprintCell` | Blueprint entry: primary-output icon + blueprint name + primary-output item attributes shown per blueprint config + the primary-output item's function tags (when a tag container is set) |
 
 See the [UI Component Guide](UIComponentGuide_EN.md) for each component's Inspector parameters and prefab authoring.
 

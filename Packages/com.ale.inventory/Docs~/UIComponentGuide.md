@@ -641,7 +641,7 @@ public class InventoryUIController : MonoBehaviour
 |------|------|
 | `UiwCraftingView` | 主界面：蓝图模板页签 + 名称搜索 + 分组折叠页签（`UiwCraftingGroupFilter`）+ 排序整理栏 + 蓝图虚拟列表 + 详情 |
 | `UiwCraftingDetail` | 蓝图详情：主 / 副产出、消耗列表、可制作次数、制作次数选择（`UiwNumberCounter`）、制作 / 停止 + 进度条 |
-| `UiwCraftingBlueprintCell` | 蓝图列表条目（主产出图标 + 名称 + 属性显示行） |
+| `UiwCraftingBlueprintCell` | 蓝图列表条目（主产出图标 + 名称 + 属性显示行 + 主产出道具的功能标签，配了标签容器时，1.33.0） |
 | `UiwCraftingInputCell` | 消耗道具行（图标 / 名称 / 需求 / 持有） |
 | `UiwCraftingBlueprintList` | 蓝图虚拟滚动列表（继承 `UiwVirtualOrderList`，额外支持选中高亮 + 选中事件） |
 | `UiwCraftingGroupFilter` | 分组折叠页签（主分组折叠出副分组，复用 `UiwFoldTab`） |

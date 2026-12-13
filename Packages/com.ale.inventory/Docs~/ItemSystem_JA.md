@@ -185,7 +185,7 @@ bool canDrop = InventoryDataManager.Instance.IsItemDiscardable("sword_01");
 | `UiwInventoryItemSimple` | 簡易セル：アイコン + 数量のみ（通貨バーなど） |
 | `UiwInventoryItemDetail` | 完全セル：アイコン / 名称 / 説明 / 品質背景 / 数量 / 価格 / ホバーハイライト / スタック満杯アニメーション |
 | `UiwShopItemDetail` | ショップセル：品質背景 + アイコン + 名称 / 単価 + 残り取引可能回数 + 数量選択 |
-| `UiwCraftingBlueprintCell` | ブループリントエントリ：主産出アイコン + ブループリント名 + ブループリント設定に応じた主産出アイテム属性の表示 |
+| `UiwCraftingBlueprintCell` | ブループリントエントリ：主産出アイコン + ブループリント名 + ブループリント設定に応じた主産出アイテム属性の表示 + 主産出アイテムの機能タグ（タグコンテナ設定時） |
 
 各コンポーネントの Inspector パラメータとプレハブ作成は [UI コンポーネントガイド](UIComponentGuide_JA.md) を参照してください。
 
