@@ -16,6 +16,7 @@ namespace Ale.Inventory.Editor
         private SerializedProperty _displayMode;
         private SerializedProperty _slotPrefab;
         private SerializedProperty _slotContainer;
+        private SerializedProperty _autoArrangement;
         private SerializedProperty _manualSlots;
 
         private void OnEnable()
@@ -24,6 +25,7 @@ namespace Ale.Inventory.Editor
             _displayMode   = serializedObject.FindProperty("displayMode");
             _slotPrefab    = serializedObject.FindProperty("slotPrefab");
             _slotContainer = serializedObject.FindProperty("slotContainer");
+            _autoArrangement = serializedObject.FindProperty("autoArrangement");
             _manualSlots   = serializedObject.FindProperty("manualSlots");
         }
 
@@ -54,6 +56,7 @@ namespace Ale.Inventory.Editor
                 EditorGUILayout.LabelField(Tr("自动模式"), EditorStyles.boldLabel);
                 EditorGUILayout.PropertyField(_slotPrefab);
                 EditorGUILayout.PropertyField(_slotContainer);
+                EditorGUILayout.PropertyField(_autoArrangement);
             }
 
             serializedObject.ApplyModifiedProperties();

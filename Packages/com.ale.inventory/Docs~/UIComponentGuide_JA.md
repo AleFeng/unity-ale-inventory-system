@@ -657,7 +657,7 @@ public class InventoryUIController : MonoBehaviour
 |------|------|
 | `UiwEquipmentView` | 装備メイン画面：装備グループパネル + 属性ボーナスパネル + 装備選択パネル。`Open(groupId)`（倉庫は装備グループの「装備倉庫」から取得）。装備スロットを右クリックで解除、左クリックで選択パネルを開く。`OnEquipmentChanged` を購読してリフレッシュ |
 | `UiwEquipmentGroupPanel` | 装備グループパネル：装備グループ名 + すべてのスロットリストを表示。`displayMode` の 2 レイアウト：`Auto`（各スロットリストを自動インスタンス化）/ `Manual`（手動モード：階層でスロットリストのオブジェクトを自分で配置し、`manualSlotLists` でスロットリスト ID ごとにバインド、自由レイアウト）。カスタム Inspector はモードに応じて対応フィールドのみ表示。`groupId` + `bindOnStart` を設定して単独使用可 |
-| `UiwEquipmentSlotList` | スロットリスト：名称 + すべての装備スロット。`displayMode` の 2 レイアウト：`Auto`（HorizontalLayoutGroup 下に各装備スロットをインスタンス化）/ `Manual`（手動モード：階層で装備スロットのオブジェクトを自分で配置し、`manualSlots` でスロット ID ごとにバインド）。カスタム Inspector はモードに応じて対応フィールドのみ表示 |
+| `UiwEquipmentSlotList` | スロットリスト：名称 + すべての装備スロット。`displayMode` の 2 レイアウト：`Auto`（スロットの親ノード下に各装備スロットをインスタンス化。`autoArrangement` で並び方向を指定：左から右（既定）/ 右から左 / 上から下 / 下から上。バインド時に親ノードの水平 / 垂直レイアウトグループをそれに合わせて設定。1.32.0）/ `Manual`（手動モード：階層で装備スロットのオブジェクトを自分で配置し、`manualSlots` でスロット ID ごとにバインド）。カスタム Inspector はモードに応じて対応フィールドのみ表示 |
 | `UiwEquipmentSlot` | 装備スロット（`UiwInventoryItemSlotBase` を継承）：装備中アイテムを表示。左 / 右クリックイベント。ドラッグソース（ドラッグアウトで交換）+ ドロップ対象（装備 / 交換）+ 緑/赤の有効性オーバーレイ（`selectedIndicator` / `validityOverlay` 任意） |
 | `UiwEquipmentBonusPanel` / `UiwEquipmentBonusEntry` | 属性ボーナスパネル：グループタグごとに合計属性ボーナスを表示 |
 | `UiwEquipmentSelectPanel` | 装備選択パネル：切り替えバー（左右 + 名称 + N/M）+ 現在のスロットリスト + 装備可能アイテムリスト + 退出（ボタン / 空白部の右クリック） |

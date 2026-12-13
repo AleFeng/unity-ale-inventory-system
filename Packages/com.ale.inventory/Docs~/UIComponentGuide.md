@@ -657,7 +657,7 @@ public class InventoryUIController : MonoBehaviour
 |------|------|
 | `UiwEquipmentView` | 装备主界面：装备组面板 + 属性加成面板 + 装备选择面板；`Open(groupId)`（仓库取自装备组「装备仓库」）；右键装备槽卸下、左键打开选择面板；订阅 `OnEquipmentChanged` 刷新 |
 | `UiwEquipmentGroupPanel` | 装备组面板：显示装备组名称 + 全部槽位列表。`displayMode` 两种布局：`Auto`（自动实例化各槽位列表）/ `Manual`（手动模式：层级中自行摆放槽位列表物体，用 `manualSlotLists` 按槽位列表 ID 逐一绑定，自由排版）。自定义 Inspector 按模式只显示对应字段。可配 `groupId` + `bindOnStart` 独立使用 |
-| `UiwEquipmentSlotList` | 槽位列表：名称 + 全部装备槽。`displayMode` 两种布局：`Auto`（HorizontalLayoutGroup 下实例化各装备槽）/ `Manual`（手动模式：层级中自行摆放装备槽物体，用 `manualSlots` 按槽位 ID 逐一绑定）。自定义 Inspector 按模式只显示对应字段 |
+| `UiwEquipmentSlotList` | 槽位列表：名称 + 全部装备槽。`displayMode` 两种布局：`Auto`（在装备槽父节点下实例化各装备槽；`autoArrangement` 定排列方向：从左到右（默认）/ 从右到左 / 从上到下 / 从下到上，绑定时据此设置父节点的横向 / 纵向布局组，1.32.0）/ `Manual`（手动模式：层级中自行摆放装备槽物体，用 `manualSlots` 按槽位 ID 逐一绑定）。自定义 Inspector 按模式只显示对应字段 |
 | `UiwEquipmentSlot` | 装备槽（继承 `UiwInventoryItemSlotBase`）：显示已装备道具；左 / 右键事件；拖拽源（拖出交换）+ 放置目标（装备 / 交换）+ 绿/红有效性叠加（`selectedIndicator` / `validityOverlay` 可选） |
 | `UiwEquipmentBonusPanel` / `UiwEquipmentBonusEntry` | 属性加成面板：按分组标签分组显示总属性加成 |
 | `UiwEquipmentSelectPanel` | 装备选择面板：切换栏（左右 + 名称 + N/M）+ 当前槽位列表 + 可装备道具列表 + 退出（按钮 / 空白处右键） |

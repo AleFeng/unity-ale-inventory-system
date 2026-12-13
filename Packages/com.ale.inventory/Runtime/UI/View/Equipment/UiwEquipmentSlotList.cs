@@ -8,6 +8,7 @@ using Ale.Toolkit.Runtime.UI;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Ale.Inventory.Runtime.UI
 {
@@ -16,7 +17,7 @@ namespace Ale.Inventory.Runtime.UI
     /// 支持两种装备槽布局方式（<see cref="DisplayMode"/>，在 Inspector 切换；切到对应模式只显示该模式需配置的字段）：
     /// <list type="bullet">
     /// <item><b>自动</b>：在 <see cref="slotContainer"/>（通常挂 HorizontalLayoutGroup）下按 <see cref="slotPrefab"/>
-    /// 实例化该列表的全部装备槽。</item>
+    /// 实例化该列表的全部装备槽，排列方向由 <see cref="autoArrangement"/> 定。</item>
     /// <item><b>手动</b>：用户在本物体层级下自行摆放好 <see cref="UiwEquipmentSlot"/> 物体，
     /// 通过 <see cref="manualSlots"/>（槽位 ID → 装备槽）逐一指定绑定关系，可实现完全自由的 UI 排版与表现。</item>
     /// </list>
@@ -31,6 +32,19 @@ namespace Ale.Inventory.Runtime.UI
             Auto = 0,
             /// <summary>手动：用户手动摆放装备槽物体，按槽位 ID 逐一绑定。</summary>
             Manual = 1,
+        }
+
+        /// <summary>自动模式下装备槽的排列方向。</summary>
+        public enum AutoArrangement
+        {
+            /// <summary>从左到右（默认）。</summary>
+            LeftToRight = 0,
+            /// <summary>从右到左。</summary>
+            RightToLeft = 1,
+            /// <summary>从上到下。</summary>
+            TopToBottom = 2,
+            /// <summary>从下到上。</summary>
+            BottomToTop = 3,
         }
 
         /// <summary>手动模式下的一条「槽位 ID → 装备槽」绑定。</summary>
@@ -55,6 +69,11 @@ namespace Ale.Inventory.Runtime.UI
         public UiwEquipmentSlot slotPrefab;
         [Tooltip("装备槽父节点（通常挂 HorizontalLayoutGroup）。为空则用本物体。")]
         public Transform slotContainer;
+        [Tooltip("自动模式下装备槽的排列方向：从左到右（默认）、从右到左、从上到下、从下到上。\n" +
+                 "绑定时据此设置装备槽父节点上的布局组：横向用 HorizontalLayoutGroup、纵向用 VerticalLayoutGroup" +
+                 "（类型不符时替换，边距、间距、对齐等设置照搬），反向用布局组的 Reverse Arrangement。\n" +
+                 "父节点上没有这两种布局组时不处理。")]
+        public AutoArrangement autoArrangement = AutoArrangement.LeftToRight;
 
         [Tooltip("手动绑定：每条指定一个槽位 ID 与层级中对应的装备槽物体。需自行在层级中摆放装备槽位置。")]
         public List<ManualSlotBinding> manualSlots = new List<ManualSlotBinding>();
@@ -126,7 +145,9 @@ namespace Ale.Inventory.Runtime.UI
 
         private void BindAuto(string groupId, EquipmentSlotList def)
         {
-            _slotPool.Configure(slotPrefab, slotContainer ? slotContainer : transform);
+            var container = slotContainer ? slotContainer : transform;
+            ApplyArrangement(container);
+            _slotPool.Configure(slotPrefab, container);
             _slotPool.Begin();
 
             int n = def != null ? def.slots.Count : 0;
@@ -144,6 +165,52 @@ namespace Ale.Inventory.Runtime.UI
             }
 
             _slotPool.End();
+        }
+
+        /// <summary>
+        /// 按 <see cref="autoArrangement"/> 设置装备槽父节点上的横向 / 纵向布局组：轴向不符时换成另一种（设置照搬），再设是否反向。
+        /// 父节点上没有这两种布局组（网格布局、自定义布局或不用布局组）时不处理。
+        /// </summary>
+        private void ApplyArrangement(Transform container)
+        {
+            var group = container.GetComponent<HorizontalOrVerticalLayoutGroup>();
+            if (!group)
+            {
+                if (autoArrangement != AutoArrangement.LeftToRight)
+                    Debug.LogWarning(
+                        $"[UiwEquipmentSlotList] 装备槽父节点「{container.name}」上没有 HorizontalLayoutGroup / VerticalLayoutGroup，排列方向「{autoArrangement}」不生效。",
+                        this);
+                return;
+            }
+
+            bool vertical = autoArrangement == AutoArrangement.TopToBottom || autoArrangement == AutoArrangement.BottomToTop;
+            if ((group is VerticalLayoutGroup) != vertical)
+            {
+                // 横向与纵向是两种组件，同一物体上只能挂一个布局组：记下设置，换掉组件后写回。
+                var old = group;
+                var padding = old.padding;
+                float spacing = old.spacing;
+                var alignment = old.childAlignment;
+                bool controlW = old.childControlWidth, controlH = old.childControlHeight;
+                bool scaleW = old.childScaleWidth, scaleH = old.childScaleHeight;
+                bool expandW = old.childForceExpandWidth, expandH = old.childForceExpandHeight;
+                DestroyImmediate(old);
+
+                group = vertical
+                    ? container.gameObject.AddComponent<VerticalLayoutGroup>()
+                    : (HorizontalOrVerticalLayoutGroup)container.gameObject.AddComponent<HorizontalLayoutGroup>();
+                group.padding = padding;
+                group.spacing = spacing;
+                group.childAlignment = alignment;
+                group.childControlWidth = controlW;
+                group.childControlHeight = controlH;
+                group.childScaleWidth = scaleW;
+                group.childScaleHeight = scaleH;
+                group.childForceExpandWidth = expandW;
+                group.childForceExpandHeight = expandH;
+            }
+
+            group.reverseArrangement = autoArrangement == AutoArrangement.RightToLeft || autoArrangement == AutoArrangement.BottomToTop;
         }
 
         #endregion

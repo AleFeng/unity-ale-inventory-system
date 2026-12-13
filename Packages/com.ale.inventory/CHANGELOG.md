@@ -6,9 +6,15 @@
 
 > 迁移说明（2026-07-22）：包标识 `com.fs.inventorysystem` → `com.ale.inventory`；程序集 `Fs.InventorySystem.*` → `Ale.Inventory.*`、命名空间 `InventorySystem.*` → `Ale.Inventory.*`；插件位置由 `Assets/Plugins/InventorySystem` 迁移至内嵌 UPM 包 `Packages/com.ale.inventory`。版本号保持 1.4.0。
 
-## [Unreleased]
+## [1.32.0] - 2026-12-13
+
+**槽位列表的自动模式可选排列方向。** 自动模式原先只能靠装备槽父节点上的 HorizontalLayoutGroup 从左到右排；装备槽要从右往左排或竖着排，只能改用手动模式逐个摆。
 
 **Demo 的整理栏下拉换成 TMP。** 配合 `com.ale.toolkit` `[Unreleased]`：定义了 `ATK_TMP` 时 `UiwSortToolbar.sortDropdown` 改为 `TMP_Dropdown`，Demo 里原来的 UGUI 旧版 `Dropdown` 接不上，填排序项时报空引用。
+
+### 新增
+
+- `UiwEquipmentSlotList.autoArrangement`（`AutoArrangement`，默认 `LeftToRight`；只在自动模式生效，Inspector 也只在自动模式显示）：从左到右 / 从右到左 / 从上到下 / 从下到上。`Bind` 时据此设置装备槽父节点上的布局组：横向用 `HorizontalLayoutGroup`、纵向用 `VerticalLayoutGroup`，类型不符时替换（边距、间距、对齐与子物体的控制 / 缩放 / 强制展开照搬），反向用布局组的 `reverseArrangement`。对齐仍由布局组的 Child Alignment 决定。父节点上没有这两种布局组时不处理，选了默认以外的方向会打一条警告。`Docs~/UIComponentGuide`、`Docs~/EquipmentSystem`（中英日）的槽位列表一行同步。
 
 ### 变更
 
